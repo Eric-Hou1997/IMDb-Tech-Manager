@@ -1,0 +1,36 @@
+name: PublishedUpdate
+options:
+  deploymentTarget:
+    macOS: '13.0'
+settings:
+  base:
+    CODE_SIGN_IDENTITY: '-'
+    CODE_SIGN_STYLE: Manual
+    SWIFT_VERSION: '5.0'
+targets:
+  Driver:
+    type: application
+    platform: macOS
+    sources: [Driver.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.eric-hou1997.upgrade-test-driver
+        GENERATE_INFOPLIST_FILE: YES
+  UpdateUI:
+    type: bundle.ui-testing
+    platform: macOS
+    sources: [UpdateUI.swift]
+    dependencies:
+      - target: Driver
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.eric-hou1997.upgrade-ui-tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Driver
+schemes:
+  PublishedUpdate:
+    build:
+      targets:
+        Driver: all
+    test:
+      targets: [UpdateUI]

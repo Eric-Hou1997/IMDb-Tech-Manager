@@ -1,13 +1,29 @@
-name: Published ITM direct upgrade from macOS v4.1.0
-on: workflow_dispatch
+name: Published ITM macOS direct upgrades
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        type: choice
+        description: Published starting version
+        default: v5.0.1
+        options: [v5.0.1, v4.1.0]
+      probe_only:
+        type: boolean
+        default: false
+        description: Check the old UI before publication
 permissions:
   contents: read
 jobs:
   direct-upgrade:
     runs-on: macos-15
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: python3 tools/rewrite/macos_direct_upgrade.py
+      - if: inputs.source == 'v4.1.0'
+        run: python3 tools/rewrite/macos_direct_upgrade.py
+      - if: inputs.source == 'v5.0.1'
+        run: |
+          command -v xcodegen || brew install xcodegen
+          python3 tools/rewrite/macos_v5_direct_upgrade.py ${{ inputs.probe_only && '--probe' || '' }}
