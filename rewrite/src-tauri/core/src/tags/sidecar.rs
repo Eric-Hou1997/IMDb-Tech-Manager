@@ -120,7 +120,7 @@ pub fn mirror(directory: &Path, path: &Path, expected: &str) -> Result<()> {
     if let Some(value) = value {
         let mut tmp = tempfile::NamedTempFile::new_in(&directory).map_err(io)?;
         tmp.write_all(&serde_json::to_vec(&value)?).map_err(io)?;
-        tmp.as_file().sync_all().map_err(io)?;
+        crate::paths::sync_file(tmp.as_file()).map_err(io)?;
         if crate::hash(&crate::library::read_nfo(&path)?) != expected {
             return Err(
                 AppError::new("source-conflict", "NFO changed during ownership mirroring")
@@ -133,7 +133,7 @@ pub fn mirror(directory: &Path, path: &Path, expected: &str) -> Result<()> {
     }
     #[cfg(unix)]
     fs::File::open(&directory)
-        .and_then(|f| f.sync_all())
+        .and_then(|f| crate::paths::sync_file(&f))
         .map_err(io)?;
     Ok(())
 }

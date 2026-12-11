@@ -1,6 +1,6 @@
 [package]
 name = "itm-validation"
-version = "5.0.1"
+version = "5.0.2"
 edition = "2021"
 rust-version = "1.98"
 license = "Apache-2.0"
@@ -29,7 +29,8 @@ tauri-plugin-updater = { version = "2", default-features = false, features = ["r
 tauri-plugin-autostart = "2"
 
 [target.'cfg(target_os = "macos")'.dependencies]
-security-framework = "=2.11.1"
+# Match keyring's macOS backend so its OSStatus errors can be downcast.
+security-framework = "=3.7.0"
 block2 = "=0.6.2"
 objc2 = "=0.6.4"
 objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSString", "NSGeometry"] }

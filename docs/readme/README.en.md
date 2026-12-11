@@ -231,7 +231,7 @@ Future expansion may include:
 ITM and TCM remain relatively independent at the architectural level and communicate through standardized Technical Specifications and media metadata, leaving room for future expansion across platforms and media-library environments.
 
 
-v5.0.1 preserves v4.1.0 features, interface and operations; it changes only the stack and platform adaptation.
+v5.0.2 preserves v4.1.0 features, interface and operations; it changes only the stack and platform adaptation.
 
 ## 🧠 Design Principles
 
@@ -494,7 +494,7 @@ The repository currently includes:
 
 ### Current Release Targets
 
-v5.0.1 preserves v4.1.0 features, interface and operations; it changes only the stack and platform adaptation.
+v5.0.2 preserves v4.1.0 features, interface and operations; it changes only the stack and platform adaptation.
 
 This release has five targets and nine package formats, with no macOS Intel build:
 
@@ -514,25 +514,25 @@ v5 runs a Rust core and Tauri system WebView with a TypeScript + Vue 3/Vite fron
 
 ### Current Official Release
 
-**IMDb Tech Manager v5.0.1**
+**IMDb Tech Manager v5.0.2**
 
-v5.0.1 fixes fetch failures on partially loaded IMDb technical pages, restores recognition of legacy NFO title IDs and takes over the original macOS login item. On Apple Silicon Macs, check for updates in v4.1.0 Settings to upgrade directly to v5.0.1.
+v5.0.2 fixes error 45 when writing NFOs on some mounted Mac volumes. The helper page that retrieves IMDb specifications runs in the background. AI settings distinguish Keychain authorization from other read errors. On Apple Silicon, check for and install this release directly in v5.0.1 under Settings → About.
 
-v5.0.1 release files use these exact names:
+v5.0.2 release files use these exact names:
 
 ```text
-ITM-v5.0.1-MacOS-AArch64.dmg
-ITM-v5.0.1-Windows-x64-Setup.exe
-ITM-v5.0.1-Windows-AArch64-Setup.exe
-ITM-v5.0.1-Linux-x64.AppImage
-ITM-v5.0.1-Linux-x64.deb
-ITM-v5.0.1-Linux-x64.rpm
-ITM-v5.0.1-Linux-AArch64.AppImage
-ITM-v5.0.1-Linux-AArch64.deb
-ITM-v5.0.1-Linux-AArch64.rpm
+ITM-v5.0.2-MacOS-AArch64.dmg
+ITM-v5.0.2-Windows-x64-Setup.exe
+ITM-v5.0.2-Windows-AArch64-Setup.exe
+ITM-v5.0.2-Linux-x64.AppImage
+ITM-v5.0.2-Linux-x64.deb
+ITM-v5.0.2-Linux-x64.rpm
+ITM-v5.0.2-Linux-AArch64.AppImage
+ITM-v5.0.2-Linux-AArch64.deb
+ITM-v5.0.2-Linux-AArch64.rpm
 ```
 
-`ITM-v5.0.1-MacOS-AArch64-APP.zip` and its original Ed25519 signature are also provided for v4.1.0 OTA. v5 updates use the same base with `.tar.gz` and its signature. AppImage/NSIS updates match and verify the application architecture; download DEB/RPM from the same Release and upgrade with the system package manager. No software repository is added. Original data, prompts, credential references and undo records remain; back up before upgrading.
+`ITM-v5.0.2-MacOS-AArch64-APP.zip` and its original Ed25519 signature are also provided for v4.1.0 OTA. v5 updates use the same base with `.tar.gz` and its signature. AppImage/NSIS updates match and verify the application architecture; download DEB/RPM from the same Release and upgrade with the system package manager. No software repository is added. Original data, prompts, credential references and undo records remain; back up before upgrading.
 
 * Release Changelog
 * SHA-256 verification information

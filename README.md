@@ -230,7 +230,7 @@ ITM 与 TCM 的职责划分**不与某一个操作系统或媒体服务器永久
 ITM 与 TCM 在架构上保持相对独立，通过标准化的 Technical Specifications 与媒体元数据进行衔接，从而为后续扩展不同平台和媒体库提供空间。
 
 
-v5.0.1 保留 v4.1.0 的功能、界面与操作，只更换技术栈并适配平台。
+v5.0.2 保留 v4.1.0 的功能、界面与操作，只更换技术栈并适配平台。
 
 ## 🧠 项目设计原则
 
@@ -495,7 +495,7 @@ IMDb Tech Manager 目前处于 **公开源码、持续开发阶段**。
 
 ### 当前发行目标
 
-v5.0.1 保留 v4.1.0 的功能、界面与操作，只更换技术栈并适配平台。
+v5.0.2 保留 v4.1.0 的功能、界面与操作，只更换技术栈并适配平台。
 
 本次发行目标共五个、九种安装包，没有 macOS Intel：
 
@@ -515,25 +515,25 @@ v5 运行 Rust 核心与 Tauri 系统 WebView，使用 TypeScript + Vue 3/Vite �
 
 ### 当前正式版本
 
-**IMDb Tech Manager v5.0.1**
+**IMDb Tech Manager v5.0.2**
 
-v5.0.1 修复部分 IMDb 技术页加载未完成时的抓取失败，并恢复旧 NFO 片号识别及 macOS 旧登录项接管。Apple Silicon Mac 可从 v4.1.0 在设置中检查更新，直接升级至 v5.0.1。
+v5.0.2 修复 Mac 在部分挂载卷上写回 NFO 时的错误 45。获取 IMDb 规格的辅助网页在后台运行。AI 设置现在能区分钥匙串需要授权和其他读取错误。Apple Silicon 用户可在 v5.0.1 的「设置 → 关于」直接检查并安装本版。
 
-v5.0.1 发行文件使用以下准确名称：
+v5.0.2 发行文件使用以下准确名称：
 
 ```text
-ITM-v5.0.1-MacOS-AArch64.dmg
-ITM-v5.0.1-Windows-x64-Setup.exe
-ITM-v5.0.1-Windows-AArch64-Setup.exe
-ITM-v5.0.1-Linux-x64.AppImage
-ITM-v5.0.1-Linux-x64.deb
-ITM-v5.0.1-Linux-x64.rpm
-ITM-v5.0.1-Linux-AArch64.AppImage
-ITM-v5.0.1-Linux-AArch64.deb
-ITM-v5.0.1-Linux-AArch64.rpm
+ITM-v5.0.2-MacOS-AArch64.dmg
+ITM-v5.0.2-Windows-x64-Setup.exe
+ITM-v5.0.2-Windows-AArch64-Setup.exe
+ITM-v5.0.2-Linux-x64.AppImage
+ITM-v5.0.2-Linux-x64.deb
+ITM-v5.0.2-Linux-x64.rpm
+ITM-v5.0.2-Linux-AArch64.AppImage
+ITM-v5.0.2-Linux-AArch64.deb
+ITM-v5.0.2-Linux-AArch64.rpm
 ```
 
-另附 `ITM-v5.0.1-MacOS-AArch64-APP.zip` 及原 Ed25519 签名供 v4.1.0 OTA 使用；v5 更新使用同基名 `.tar.gz` 与对应签名。AppImage/NSIS 更新按应用架构匹配并验签；DEB/RPM 从同一 Release 下载后由系统包管理器升级，没有新增软件源。原数据、提示词、凭据引用与撤销资料保留，升级前仍请备份。
+另附 `ITM-v5.0.2-MacOS-AArch64-APP.zip` 及原 Ed25519 签名供 v4.1.0 OTA 使用；v5 更新使用同基名 `.tar.gz` 与对应签名。AppImage/NSIS 更新按应用架构匹配并验签；DEB/RPM 从同一 Release 下载后由系统包管理器升级，没有新增软件源。原数据、提示词、凭据引用与撤销资料保留，升级前仍请备份。
 
 * Release Changelog
 * SHA-256 校验信息

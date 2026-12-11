@@ -231,7 +231,7 @@ ITM と TCM の責務は、**特定のオペレーティングシステムやメ
 ITM と TCM はアーキテクチャ上の相対的な独立性を維持し、標準化された Technical Specifications とメディアメタデータを通じて連携するため、今後さまざまなプラットフォームやメディアライブラリ環境へ拡張できます。
 
 
-v5.0.1 は v4.1.0 の機能、画面、操作を維持し、技術スタックとプラットフォームへの対応のみを変更します。
+v5.0.2 は v4.1.0 の機能、画面、操作を維持し、技術スタックとプラットフォームへの対応のみを変更します。
 
 ## 🧠 設計原則
 
@@ -492,7 +492,7 @@ IMDb Tech Manager は現在、**オープンソースで活発に開発中**で�
 
 ### 現在のリリース対象
 
-v5.0.1 は v4.1.0 の機能、画面、操作を維持し、技術スタックとプラットフォームへの対応のみを変更します。
+v5.0.2 は v4.1.0 の機能、画面、操作を維持し、技術スタックとプラットフォームへの対応のみを変更します。
 
 今回の配布は 5 ターゲット、9 種類のパッケージです。macOS Intel 版はありません。
 
@@ -512,25 +512,25 @@ v5 は Rust コア、Tauri のシステム WebView、TypeScript + Vue 3/Vite の
 
 ### 現在の公式リリース
 
-**IMDb Tech Manager v5.0.1**
+**IMDb Tech Manager v5.0.2**
 
-v5.0.1 では、読み込み途中の IMDb 技術仕様ページで取得に失敗する問題を修正し、旧 NFO の作品 ID の認識と macOS の旧ログイン項目の引き継ぎを復旧しました。Apple Silicon 搭載 Mac では、v4.1.0 の設定で更新を確認し、そのまま v5.0.1 にアップグレードできます。
+v5.0.2 では、Mac の一部のマウント済みボリュームで NFO を書き戻す際のエラー 45 を修正しました。IMDb の技術仕様を取得する補助ページはバックグラウンドで動作します。AI 設定ではキーチェーンのアクセス許可が必要な場合とその他の読み取りエラーを区別できます。Apple Silicon 搭載 Mac では v5.0.1 の「設定 → このアプリについて」から本バージョンを直接確認してインストールできます。
 
-v5.0.1 の配布ファイル名は次のとおりです。
+v5.0.2 の配布ファイル名は次のとおりです。
 
 ```text
-ITM-v5.0.1-MacOS-AArch64.dmg
-ITM-v5.0.1-Windows-x64-Setup.exe
-ITM-v5.0.1-Windows-AArch64-Setup.exe
-ITM-v5.0.1-Linux-x64.AppImage
-ITM-v5.0.1-Linux-x64.deb
-ITM-v5.0.1-Linux-x64.rpm
-ITM-v5.0.1-Linux-AArch64.AppImage
-ITM-v5.0.1-Linux-AArch64.deb
-ITM-v5.0.1-Linux-AArch64.rpm
+ITM-v5.0.2-MacOS-AArch64.dmg
+ITM-v5.0.2-Windows-x64-Setup.exe
+ITM-v5.0.2-Windows-AArch64-Setup.exe
+ITM-v5.0.2-Linux-x64.AppImage
+ITM-v5.0.2-Linux-x64.deb
+ITM-v5.0.2-Linux-x64.rpm
+ITM-v5.0.2-Linux-AArch64.AppImage
+ITM-v5.0.2-Linux-AArch64.deb
+ITM-v5.0.2-Linux-AArch64.rpm
 ```
 
-v4.1.0 OTA 用に `ITM-v5.0.1-MacOS-AArch64-APP.zip` と従来の Ed25519 署名も提供します。v5 の更新には同じベース名の `.tar.gz` と署名を使います。AppImage/NSIS の更新はアプリのアーキテクチャを照合し署名を検証します。DEB/RPM は同じ Release から取得してシステムのパッケージマネージャーで更新し、新しいソフトウェアリポジトリは追加しません。データ、プロンプト、認証情報の参照、取り消し記録を維持します。更新前にバックアップしてください。
+v4.1.0 OTA 用に `ITM-v5.0.2-MacOS-AArch64-APP.zip` と従来の Ed25519 署名も提供します。v5 の更新には同じベース名の `.tar.gz` と署名を使います。AppImage/NSIS の更新はアプリのアーキテクチャを照合し署名を検証します。DEB/RPM は同じ Release から取得してシステムのパッケージマネージャーで更新し、新しいソフトウェアリポジトリは追加しません。データ、プロンプト、認証情報の参照、取り消し記録を維持します。更新前にバックアップしてください。
 
 * リリース変更履歴
 * SHA-256 検証情報

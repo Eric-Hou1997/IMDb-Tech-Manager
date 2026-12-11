@@ -231,7 +231,7 @@ La expansión futura puede incluir:
 ITM y TCM mantienen una independencia relativa en el nivel arquitectónico y se comunican mediante Especificaciones técnicas y metadatos multimedia estandarizados, lo que deja margen para ampliarlos en distintas plataformas y entornos de biblioteca.
 
 
-v5.0.1 conserva las funciones, la interfaz y las operaciones de v4.1.0; solo cambia la pila y la adaptación a las plataformas.
+v5.0.2 conserva las funciones, la interfaz y las operaciones de v4.1.0; solo cambia la pila y la adaptación a las plataformas.
 
 ## 🧠 Principios de diseño
 
@@ -494,7 +494,7 @@ El repositorio incluye actualmente:
 
 ### Destinos de la versión actual
 
-v5.0.1 conserva las funciones, la interfaz y las operaciones de v4.1.0; solo cambia la pila y la adaptación a las plataformas.
+v5.0.2 conserva las funciones, la interfaz y las operaciones de v4.1.0; solo cambia la pila y la adaptación a las plataformas.
 
 Esta versión tiene cinco destinos y nueve formatos de paquetes, sin compilación para macOS Intel:
 
@@ -514,25 +514,25 @@ v5 utiliza un núcleo Rust, la WebView del sistema de Tauri y una interfaz TypeS
 
 ### Versión oficial actual
 
-**IMDb Tech Manager v5.0.1**
+**IMDb Tech Manager v5.0.2**
 
-La v5.0.1 corrige fallos al obtener fichas técnicas de IMDb que aún se están cargando, recupera el reconocimiento de los identificadores de los NFO antiguos y asume el control del elemento de inicio de sesión original de macOS. En un Mac con Apple Silicon, busca actualizaciones en los ajustes de la v4.1.0 para pasar directamente a la v5.0.1.
+La v5.0.2 corrige el error 45 al escribir archivos NFO en algunos volúmenes montados en Mac. La página auxiliar que obtiene las especificaciones de IMDb se ejecuta en segundo plano. Los ajustes de IA distinguen las solicitudes de autorización del llavero de otros errores de lectura. En equipos con Apple Silicon puedes buscar e instalar esta versión directamente desde Ajustes → Acerca de en la v5.0.1.
 
-Los archivos de v5.0.1 tienen estos nombres exactos:
+Los archivos de v5.0.2 tienen estos nombres exactos:
 
 ```text
-ITM-v5.0.1-MacOS-AArch64.dmg
-ITM-v5.0.1-Windows-x64-Setup.exe
-ITM-v5.0.1-Windows-AArch64-Setup.exe
-ITM-v5.0.1-Linux-x64.AppImage
-ITM-v5.0.1-Linux-x64.deb
-ITM-v5.0.1-Linux-x64.rpm
-ITM-v5.0.1-Linux-AArch64.AppImage
-ITM-v5.0.1-Linux-AArch64.deb
-ITM-v5.0.1-Linux-AArch64.rpm
+ITM-v5.0.2-MacOS-AArch64.dmg
+ITM-v5.0.2-Windows-x64-Setup.exe
+ITM-v5.0.2-Windows-AArch64-Setup.exe
+ITM-v5.0.2-Linux-x64.AppImage
+ITM-v5.0.2-Linux-x64.deb
+ITM-v5.0.2-Linux-x64.rpm
+ITM-v5.0.2-Linux-AArch64.AppImage
+ITM-v5.0.2-Linux-AArch64.deb
+ITM-v5.0.2-Linux-AArch64.rpm
 ```
 
-También se incluyen `ITM-v5.0.1-MacOS-AArch64-APP.zip` y su firma Ed25519 original para OTA v4.1.0. Las actualizaciones v5 usan la misma base con `.tar.gz` y su firma. Las actualizaciones AppImage/NSIS verifican la arquitectura de la aplicación; descargue DEB/RPM de la misma Release y actualice con el gestor del sistema. No se añade un repositorio de software. Se conservan datos, prompts, referencias a credenciales e historial de deshacer; haga una copia antes de actualizar.
+También se incluyen `ITM-v5.0.2-MacOS-AArch64-APP.zip` y su firma Ed25519 original para OTA v4.1.0. Las actualizaciones v5 usan la misma base con `.tar.gz` y su firma. Las actualizaciones AppImage/NSIS verifican la arquitectura de la aplicación; descargue DEB/RPM de la misma Release y actualice con el gestor del sistema. No se añade un repositorio de software. Se conservan datos, prompts, referencias a credenciales e historial de deshacer; haga una copia antes de actualizar.
 
 * Registro de cambios de la versión
 * Información de verificación SHA-256

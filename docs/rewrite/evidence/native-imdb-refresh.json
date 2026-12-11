@@ -495,5 +495,41 @@
       },
       "harness_correction": "The first online check reached v5 frontend IPC, then incorrectly expected v4 to preserve its obsolete background Agent registration. The corrected check records the App login registration actually produced by v4 and verifies its byte-for-byte archive and v5 successor."
     }
+  },
+  "macos_mounted_volume_and_hidden_fetch_2026_12_12": {
+    "scope": "Local working tree after v5.0.1, macOS ARM64, isolated data and hidden validation window. Both maintainer logs show file-transaction / os error 45 on the same mount.",
+    "live_fetch": [
+      {
+        "imdb": "tt33764258",
+        "nonempty_spec_categories": 9,
+        "transport": "system-webview",
+        "window_observations": 120,
+        "visible": false,
+        "focused": false,
+        "remaining_helper_windows": 0,
+        "matched_previous_specs": true,
+        "undo_exact_bytes": true
+      },
+      {
+        "imdb": "tt22084616",
+        "nonempty_spec_categories": 9,
+        "transport": "system-webview",
+        "window_observations": 108,
+        "visible": false,
+        "focused": false,
+        "remaining_helper_windows": 0,
+        "matched_previous_specs": true,
+        "undo_exact_bytes": true
+      }
+    ],
+    "full_sync_fault_injection": {
+      "v5.0.1": "Both writes stopped before replacement with errno 45 when the temporary NFO full flush returned ENOTSUP. Original bytes matched.",
+      "corrected": "Both recorded pages passed preview, commit, preservation of the external tag, exact undo and reopened cache with full flush returning ENOTSUP in the isolated NFO transaction and local mirror. The standard fsync was real."
+    },
+    "limits": [
+      "Physical media share unavailable. The release log does not identify the failing syscall.",
+      "First hidden validation driver timed out after the first fetch. Receipts above are from a fresh isolated run which completed.",
+      "Windows and Linux runtime were not exercised for the window visibility change."
+    ]
   }
 }

@@ -58,6 +58,10 @@ pub fn fetch(app: &tauri::AppHandle, id: &str, imdb: &str) -> Result<String> {
     )
     .title(format!("IMDb · {imdb}"))
     .inner_size(900.0, 700.0)
+    .visible(false)
+    .focused(false)
+    .focusable(false)
+    .skip_taskbar(true)
     .incognito(true)
     .on_navigation(move |url| {
         url.scheme() == "https"

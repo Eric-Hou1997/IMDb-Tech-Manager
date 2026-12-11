@@ -33,10 +33,37 @@ pub struct Writer {
 fn io(e: std::io::Error) -> AppError {
     AppError::new("file-transaction", e)
 }
+fn preserve_permissions(file: &fs::File, original: fs::Permissions) -> std::io::Result<()> {
+    #[cfg(target_os = "macos")]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let expected = original.mode() & 0o7777;
+        let mode = || file.metadata().map(|m| m.permissions().mode() & 0o7777);
+        // Shares with a fixed mode can report the right permissions but reject chmod.
+        if mode()? != expected {
+            file.set_permissions(original)?;
+            if mode()? != expected {
+                return Err(std::io::Error::other(
+                    "Volume did not preserve NFO permissions",
+                ));
+            }
+        }
+        Ok(())
+    }
+    #[cfg(not(target_os = "macos"))]
+    file.set_permissions(original)
+}
 fn sync_directory(path: &Path) -> Result<()> {
     #[cfg(unix)]
     {
-        File::open(path).and_then(|f| f.sync_all()).map_err(io)
+        File::open(path)
+            .and_then(|f| paths::sync_file(&f))
+            .map_err(|e| {
+                AppError::new(
+                    "file-transaction",
+                    format!("Sync directory {}: {e}", path.display()),
+                )
+            })
     }
     #[cfg(not(unix))]
     {
@@ -87,7 +114,7 @@ impl Writer {
     fn save(&self, dir: &Path, receipt: &Receipt) -> Result<()> {
         let mut tmp = tempfile::NamedTempFile::new_in(dir).map_err(io)?;
         tmp.write_all(&serde_json::to_vec(receipt)?).map_err(io)?;
-        tmp.as_file().sync_all().map_err(io)?;
+        paths::sync_file(tmp.as_file()).map_err(io)?;
         tmp.persist(dir.join("operation.json"))
             .map_err(|e| io(e.error))?;
         #[cfg(windows)]
@@ -264,7 +291,7 @@ impl Writer {
             .open(dir.join("original.nfo"))
             .map_err(io)?;
         backup.write_all(&original).map_err(io)?;
-        backup.sync_all().map_err(io)?;
+        paths::sync_file(&backup).map_err(io)?;
         if hash(&crate::library::read_nfo(&dir.join("original.nfo"))?) != expected {
             return Err(AppError::new("backup-invalid", "Backup readback mismatch"));
         }
@@ -297,12 +324,23 @@ impl Writer {
         let parent = path
             .parent()
             .ok_or_else(|| AppError::new("invalid-path", "Target has no parent"))?;
-        let mut tmp = tempfile::NamedTempFile::new_in(parent).map_err(io)?;
-        tmp.as_file().set_permissions(permissions).map_err(io)?;
+        let stage_error = |stage: &str, error: std::io::Error| {
+            AppError::new("file-transaction", format!("{stage}: {error}")).at(path.display())
+        };
+        let mut tmp = tempfile::NamedTempFile::new_in(parent)
+            .map_err(|e| stage_error("Create temporary NFO", e))?;
         #[cfg(windows)]
-        security.apply(tmp.path()).map_err(io)?;
-        tmp.write_all(candidate).map_err(io)?;
-        tmp.as_file().sync_all().map_err(io)?;
+        {
+            preserve_permissions(tmp.as_file(), permissions)
+                .map_err(|e| stage_error("Preserve NFO permissions", e))?;
+            security.apply(tmp.path()).map_err(io)?;
+        }
+        tmp.write_all(candidate)
+            .map_err(|e| stage_error("Write temporary NFO", e))?;
+        #[cfg(not(windows))]
+        preserve_permissions(tmp.as_file(), permissions)
+            .map_err(|e| stage_error("Preserve NFO permissions", e))?;
+        paths::sync_file(tmp.as_file()).map_err(|e| stage_error("Sync temporary NFO", e))?;
         hook(Phase::BeforeReplace)?;
         if self.authorize(&path)? != path || hash(&crate::library::read_nfo(&path)?) != expected {
             return Err(
@@ -335,7 +373,8 @@ impl Writer {
             self.save(&dir, &receipt)?;
         }
         #[cfg(not(windows))]
-        tmp.persist(&path).map_err(|e| io(e.error))?;
+        tmp.persist(&path)
+            .map_err(|e| stage_error("Replace NFO", e.error))?;
         sync_directory(parent)?;
         hook(Phase::Replaced)?;
         if hash(&crate::library::read_nfo(&path)?) != receipt.after {

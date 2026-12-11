@@ -162,16 +162,20 @@ mod tests {
     use super::*;
     #[test]
     fn authorization_storage_and_encoding_errors_remain_distinct() {
-        let platform = |code| {
-            keyring::Error::PlatformFailure(Box::new(security_framework::base::Error::from_code(
-                code,
-            )))
-        };
+        // Use the macOS backend's actual boxed error and status mapping.
+        let platform = |code: i32| keyring::macos::decode_error(code.into());
         assert_eq!(
             read_error(platform(-25308)).code,
             "credential-authorization-required"
         );
-        assert_eq!(read_error(platform(-50)).code, "credential-read");
+        let unexpected = read_error(platform(-50));
+        assert_eq!(unexpected.code, "credential-read");
+        assert!(unexpected.message.contains("-50"));
+        assert_eq!(
+            read_error(platform(-25291)).code,
+            "credential-store-unavailable"
+        );
+        assert!(matches!(platform(-25300), keyring::Error::NoEntry));
         assert_eq!(
             read_error(keyring::Error::BadEncoding(vec![255])).code,
             "credential-encoding"

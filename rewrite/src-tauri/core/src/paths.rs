@@ -2,6 +2,34 @@ use crate::{AppError, Result};
 use std::io::{self, Read};
 use std::path::{Component, Path, PathBuf};
 
+/// Flush a file or directory involved in an NFO replacement. On macOS
+/// sync_all requests F_FULLFSYNC, which some mounted volumes do not implement.
+pub(crate) fn sync_file(file: &std::fs::File) -> io::Result<()> {
+    let result = file.sync_all();
+    #[cfg(target_os = "macos")]
+    let result = sync_macos(file, result);
+    result
+}
+
+#[cfg(target_os = "macos")]
+fn sync_macos(file: &std::fs::File, full_sync: io::Result<()>) -> io::Result<()> {
+    use std::os::fd::AsRawFd;
+    match full_sync {
+        Err(error) if matches!(error.raw_os_error(), Some(libc::ENOTSUP | libc::EOPNOTSUPP)) => {}
+        result => return result,
+    }
+    loop {
+        // SAFETY: the borrowed file keeps the descriptor open for this call.
+        if unsafe { libc::fsync(file.as_raw_fd()) } == 0 {
+            return Ok(());
+        }
+        let error = io::Error::last_os_error();
+        if error.kind() != io::ErrorKind::Interrupted {
+            return Err(error);
+        }
+    }
+}
+
 /// Read only a bounded regular file. Check the opened handle as the entry can
 /// change after its caller authorized the path (for example on a shared NAS).
 pub(crate) fn read_limited(path: &Path, limit: u64) -> io::Result<Vec<u8>> {
@@ -118,4 +146,30 @@ pub fn within(root: &Path, path: &Path) -> Result<PathBuf> {
         );
     }
     Ok(path)
+}
+
+#[cfg(all(test, target_os = "macos"))]
+mod sync_tests {
+    use super::sync_macos;
+    use std::{fs::File, io, os::fd::OwnedFd, os::unix::net::UnixStream};
+
+    #[test]
+    fn unsupported_full_sync_uses_standard_sync_and_propagates_errors() {
+        let file = tempfile::tempfile().unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        for fd in [file, File::open(dir.path()).unwrap()] {
+            for code in [libc::ENOTSUP, libc::EOPNOTSUPP] {
+                sync_macos(&fd, Err(io::Error::from_raw_os_error(code))).unwrap();
+            }
+            for code in [libc::EIO, libc::ENOSPC, libc::EACCES] {
+                let error = sync_macos(&fd, Err(io::Error::from_raw_os_error(code))).unwrap_err();
+                assert_eq!(error.raw_os_error(), Some(code));
+            }
+        }
+        // A socket cannot be fsynced. The fallback must return its real error.
+        let (socket, _peer) = UnixStream::pair().unwrap();
+        let fd = File::from(OwnedFd::from(socket));
+        let error = sync_macos(&fd, Err(io::Error::from_raw_os_error(libc::ENOTSUP))).unwrap_err();
+        assert_eq!(error.raw_os_error(), Some(libc::EINVAL));
+    }
 }

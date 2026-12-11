@@ -779,6 +779,34 @@ fn truncation_never_repeats_an_equal_or_smaller_actual_output_limit() {
     assert_eq!(failed.meter.attempts, 1);
 }
 #[test]
+fn unreadable_keychain_never_turns_into_a_rule_result_or_a_provider_attempt() {
+    let (_temp, store, item, _) = setup();
+    let mut settings = store.ai_settings().unwrap();
+    settings.fallback_mode = "local-rules".into();
+    store.save_ai_settings("enable-fallback", settings).unwrap();
+    let original = fs::read(&item.path).unwrap();
+    for code in [
+        "credential-authorization-required",
+        "credential-store-unavailable",
+        "credential-read-timeout",
+    ] {
+        let mut req = request(&item, code);
+        req.retry_failed = true;
+        let (_, execute) = store.begin_ai(req).unwrap();
+        assert!(execute);
+        let failed = store
+            .end_ai(code, AppError::new(code, "Keychain unavailable"))
+            .unwrap();
+        assert_eq!(failed.phase, "failed");
+        assert_eq!(failed.engine, "ai");
+        assert_eq!(failed.error.unwrap().code, code);
+        assert!(failed.result.is_none());
+        assert_eq!(failed.meter.attempts, 0);
+        assert_eq!(failed.cost, 0.0);
+    }
+    assert_eq!(fs::read(&item.path).unwrap(), original);
+}
+#[test]
 fn configured_rule_fallback_preserves_ai_failure_cost_and_never_masks_account_failure() {
     let (_temp, store, item, root) = setup();
     let mut settings = store.ai_settings().unwrap();

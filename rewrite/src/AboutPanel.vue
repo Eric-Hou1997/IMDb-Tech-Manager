@@ -13,7 +13,7 @@ const aboutMeta=computed(()=>{
  const date=(month:number,day:number)=>new Date(2026,month,day).toLocaleDateString(locale,{year:'numeric',month:'long',day:'numeric'}).replace(/\sг\.$/,'');
  // Reuse each installed pack's original release sentence; only release facts change.
  const original=languages?.text('v4.1.0　2026-09-05 发布　macOS · Apple Silicon')||'v4.1.0　2026-09-05 发布　macOS · Apple Silicon';
- const current=original.replace('v4.1.0',`v${appVersion}`).replace('2026-09-05','2026-12-11').replace(date(8,5),date(11,11)).replace('macOS · Apple Silicon','macOS · Windows · Linux');
+ const current=original.replace('v4.1.0',`v${appVersion}`).replace('2026-09-05','2026-12-12').replace(date(8,5),date(11,12)).replace('macOS · Apple Silicon','macOS · Windows · Linux');
  return locale==='zh-Hant'?current.replace('发布','發布'):current;
 });
 import logo from './assets/ITM_logo_tiny.png';

@@ -1,19 +1,15 @@
-IMDb Tech Manager v5.0.1
+IMDb Tech Manager v5.0.2
 
-- 修复部分 IMDb 技术页需要继续加载时，手动抓取没有结果的问题。恢复旧 NFO 的 IMDb 编号识别，防止把其他影片的规格写入当前 NFO。保留已有缓存、原有标签、备份和撤销。
-- 修复 macOS 首次启动接管 v4.1.0 后台登录项时无法识别 IMDbTechManagerCore 的问题，补回媒体目录权限说明。
-- Apple Silicon Mac 可在 v4.1.0 的「设置 → 关于」检查更新，直接安装 v5.0.1。旧版更新器使用正式 APP.zip 与原格式 Ed25519 签名。更新前建议备份资料库和配置。
-- 提供五个目标的九种主安装包。三种内置语言和五种外部语言继续可用，外部语言包沿用 v5.0.0 的 r2 文件。
-- macOS 隔离资料库对 14 部影片完成真实抓取、写入和逐字节撤销。完整原生界面、像素对照、真实 AI 服务、Windows/Linux 实机及最低 macOS 版本仍待验收。
-- macOS 应用使用临时签名，未经 Apple 公证。Windows 安装程序没有发行证书签名。更新文件使用项目原有的 Ed25519 密钥签名。
+- 修复 macOS 在部分挂载卷上写回 NFO 报错 45。卷明确拒绝完整刷盘时改用标准 fsync，保留临时文件、权限校验、备份、原子替换和撤销。真正的 I/O 错误仍会中止操作。
+- 获取 IMDb 规格的辅助网页在后台运行。Apple Silicon 原生验证中，《奥德赛》和《崭新之日》均取得九类有值的规格，抓取窗口保持隐藏、未抢焦点，写入测试 NFO 后均可逐字节撤销。
+- 修复 AI 设置丢失 macOS 钥匙串实际错误码的问题。需要授权、存储不可用和其他读取错误能分别识别。
+- Apple Silicon 的 v5.0.1 可在设置的关于页检查更新并确认安装。保留 v4.1.0 更新器使用的签名 ZIP。macOS 应用使用临时签名，未经 Apple 公证。
 
 --- English ---
 
-IMDb Tech Manager v5.0.1
+IMDb Tech Manager v5.0.2
 
-- Fixes manual retrieval returning no specifications while an IMDb technical page is still loading. Restores IMDb ID recognition in older NFOs and rejects specifications for a different film. Existing caches, tags, backups and undo are preserved.
-- Fixes first launch on macOS when taking over the v4.1.0 background login item named IMDbTechManagerCore. Restores media-directory permission descriptions.
-- Apple Silicon users can open Settings → About in v4.1.0, check for updates and install v5.0.1 directly. The original updater verifies the official APP.zip using its existing Ed25519 trust key. Back up your library and settings before updating.
-- Includes nine primary installers for five targets. All three built-in languages and five external packs remain available. The external packs reuse the r2 files published with v5.0.0.
-- An isolated native macOS run fetched and wrote specifications for 14 films and restored each NFO byte-for-byte with Undo. Full native UI and pixel checks, a live AI provider, Windows/Linux hardware and minimum-macOS acceptance remain open.
-- The macOS app is ad hoc signed and has not been notarized by Apple. The Windows installers have no distribution-certificate signature. Update assets use the project's existing Ed25519 signing key.
+- Fix macOS error 45 when writing NFO files on some mounted volumes. If the volume rejects a full flush, use standard fsync. Permission checks, temporary files, verified backups, atomic replacement and undo remain in place. I/O failures still stop the transaction.
+- Fetch IMDb specifications in a hidden helper window. Native Apple Silicon checks retrieved nine populated specification categories for both The Odyssey and Spider-Man: Brand New Day. The helper stayed hidden and unfocused, and undo restored each test NFO byte for byte.
+- Preserve the macOS Keychain status in AI settings. Authorization, storage availability and other read failures are reported separately.
+- Apple Silicon users can check for this update in Settings → About in v5.0.1 and confirm installation. The signed ZIP for v4.1.0 is also included. The macOS app is ad hoc signed without Apple notarization.
