@@ -89,16 +89,39 @@ fn parse_structured_page(imdb: &str, page: &str) -> Result<SourceSpecs> {
     })?;
     let value: Value =
         serde_json::from_str(&payload[1]).map_err(|e| AppError::new("imdb-json-invalid", e))?;
-    let title = find_title(&value).ok_or_else(|| {
-        AppError::new("imdb-payload-missing", "No technical title in IMDb payload")
+    // The current page identifies its subject explicitly. Older layouts may
+    // instead hold several title records; bind the facts to the requested ID.
+    let title = if let Some(primary) = value
+        .pointer("/props/pageProps/contentData/data/title")
+        .filter(|t| t["id"].is_string())
+    {
+        primary
+    } else {
+        find_title(&value, Some(imdb))
+            .or_else(|| find_title(&value, None))
+            .ok_or_else(|| {
+                AppError::new("imdb-payload-missing", "No technical title in IMDb payload")
+            })?
+    };
+    let subject = title["id"].as_str().ok_or_else(|| {
+        AppError::new(
+            "imdb-identity-unconfirmed",
+            "IMDb has not identified the title yet",
+        )
     })?;
-    if title["id"].as_str() != Some(imdb) {
+    if subject != imdb {
         return Err(AppError::new(
             "imdb-title-mismatch",
             "IMDb response title does not match the requested NFO",
         ));
     }
-    let specs = parse_next_data(&value)?;
+    if title.get("runtimes").is_none() || title.get("technicalSpecifications").is_none() {
+        return Err(AppError::new(
+            "imdb-payload-missing",
+            "The requested title has no technical payload yet",
+        ));
+    }
+    let specs = parse_next_data(title)?;
     let status = if specs.values().any(|values| !values.is_empty()) {
         SourceStatus::Ok
     } else {
@@ -122,6 +145,10 @@ fn parse_structured_page(imdb: &str, page: &str) -> Result<SourceSpecs> {
                     ]
                     .iter()
                     .any(|key| sections.get(*key).is_some_and(|v| v["items"].is_array()))
+                        && sections
+                            .values()
+                            .filter_map(|v| v["items"].as_array())
+                            .all(Vec::is_empty)
                 });
         if !explicit_empty {
             return Err(AppError::new(
@@ -206,10 +233,8 @@ pub fn source_candidate(raw: &[u8], fetched: &SourceSpecs) -> Result<Vec<u8>> {
         ));
     }
     let tech = nodes.first().copied();
-    if tech
-        .and_then(|n| n.attribute("imdbid"))
-        .is_some_and(|id| !id.is_empty() && id != fetched.imdb)
-    {
+    let identity = crate::library::imdb_identity(root, tech)?;
+    if !identity.is_empty() && identity != fetched.imdb {
         return Err(AppError::new(
             "imdb-title-mismatch",
             "Existing Technical Specs belongs to a different title",

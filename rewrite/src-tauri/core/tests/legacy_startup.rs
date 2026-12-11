@@ -40,6 +40,37 @@ fn old_writers_block_startup_but_the_current_app_and_unrelated_processes_do_not(
     ensure_idle("999 /Applications/IMDb Tech Manager.app/Contents/MacOS/itm\n123 /usr/bin/python3 another.py\n124 /Applications/Tech Card Manager.app/Contents/MacOS/tcm", manager, 999).unwrap();
 }
 #[test]
+fn shipped_v410_agent_can_be_retired_after_the_bundle_has_been_replaced() {
+    let temporary = tempfile::tempdir().unwrap();
+    let folder = temporary.path().canonicalize().unwrap();
+    let label = "com.local.imdb-tech-manager";
+    let path = folder.join("com.local.imdb-tech-manager.plist");
+    let core = "/Applications/IMDb Tech Manager.app/Contents/MacOS/IMDbTechManagerCore";
+    let bytes = plist(label, &[core, "--agent"]);
+    fs::write(&path, &bytes).unwrap();
+    let registration = Registration::read(&path, label).unwrap().unwrap();
+    let archive = folder.join("archive");
+    registration.archive(&archive).unwrap();
+    let saved = fs::read_dir(archive).unwrap().next().unwrap().unwrap();
+    assert_eq!(fs::read(saved.path()).unwrap(), bytes);
+    assert!(!path.exists());
+
+    for args in [
+        vec![core, "--native-hosted"],
+        vec![
+            "/Applications/Other.app/Contents/MacOS/IMDbTechManagerCore",
+            "--agent",
+        ],
+    ] {
+        fs::write(&path, plist(label, &args)).unwrap();
+        assert_eq!(
+            Registration::read(&path, label).err().unwrap().code,
+            "legacy-login-owner"
+        );
+        assert!(path.exists());
+    }
+}
+#[test]
 fn app_login_preference_is_imported_independently_and_not_reenabled_by_agent_settings() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path().canonicalize().unwrap();

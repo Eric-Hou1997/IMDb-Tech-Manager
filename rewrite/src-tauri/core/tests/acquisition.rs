@@ -47,6 +47,72 @@ fn source() -> SourceSpecs {
     }
 }
 #[test]
+fn http_hydration_failures_request_the_webview_but_identity_and_rate_limits_stop() {
+    for code in [
+        "imdb-empty-unconfirmed",
+        "imdb-schema-invalid",
+        "imdb-identity-unconfirmed",
+    ] {
+        assert!(needs_webview(&AppError::new(code, "incomplete page")));
+    }
+    for code in [
+        "imdb-title-mismatch",
+        "cancelled",
+        "imdb-response-too-large",
+    ] {
+        assert!(!needs_webview(&AppError::new(code, "")));
+    }
+    assert!(needs_webview(&http_status(202).unwrap_err()));
+    for status in [401, 404, 429] {
+        assert!(!needs_webview(&http_status(status).unwrap_err()));
+    }
+}
+#[test]
+fn legacy_identity_fields_reach_fetch_and_conflicting_ids_cannot_write() {
+    let (_dir, store, item, mut request) = setup();
+    for (index, identity) in [
+        "<imdbid>TT33764258</imdbid>",
+        "<id>tt33764258</id>",
+        "<url>https://www.imdb.com/title/tt33764258/</url>",
+    ]
+    .iter()
+    .enumerate()
+    {
+        let raw = format!(
+            "<movie><title>Odyssey</title>{identity}<plot>Mentions tt1234567</plot></movie>"
+        );
+        fs::write(&item.path, &raw).unwrap();
+        request.expected_hash = hash(raw.as_bytes());
+        request.operation_id = format!("legacy-id-{index}");
+        let (record, execute) = store.begin_fetch(request.clone()).unwrap();
+        assert!(execute);
+        assert_eq!(record.imdb, "tt33764258");
+        store.cancel_fetch(&request.operation_id).unwrap();
+    }
+    let conflict = br#"<movie><uniqueid type="imdb">tt33764258</uniqueid><technicalspecs source="IMDb" imdbid="tt1234567"/></movie>"#;
+    fs::write(&item.path, conflict).unwrap();
+    request.expected_hash = hash(conflict);
+    request.operation_id = "conflicting-id".into();
+    assert_eq!(
+        store.begin_fetch(request).unwrap_err().code,
+        "imdb-title-mismatch"
+    );
+    assert_eq!(
+        itm_core::specs::source_candidate(conflict, &source())
+            .unwrap_err()
+            .code,
+        "imdb-title-mismatch"
+    );
+    assert_eq!(fs::read(&item.path).unwrap(), conflict);
+    let invalid = br#"<movie><imdbid>tt1234567</imdbid><technicalspecs source="IMDb" imdbid="invalid"/></movie>"#;
+    assert_eq!(
+        itm_core::specs::source_candidate(invalid, &source())
+            .unwrap_err()
+            .code,
+        "imdb-title-mismatch"
+    );
+}
+#[test]
 fn fetched_source_requires_preview_then_confirmation_and_undo_restores_first_insert() {
     let (temp, store, item, request) = setup();
     let original = fs::read(&item.path).unwrap();

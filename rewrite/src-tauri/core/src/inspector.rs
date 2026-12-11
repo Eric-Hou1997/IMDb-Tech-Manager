@@ -119,7 +119,13 @@ pub struct AnnotationRequest {
     pub action: AnnotationAction,
 }
 pub fn protected(kind: &str) -> bool {
-    ["xml-error", "read-error", "library-type-mismatch"].contains(&kind)
+    [
+        "xml-error",
+        "read-error",
+        "library-type-mismatch",
+        "imdb-title-mismatch",
+    ]
+    .contains(&kind)
 }
 pub fn type_matches(item: &MediaItem) -> bool {
     match item.space {
@@ -128,6 +134,9 @@ pub fn type_matches(item: &MediaItem) -> bool {
     }
 }
 pub fn generation_allowed(item: &MediaItem) -> Result<()> {
+    if let Some(error) = &item.error {
+        return Err(error.clone());
+    }
     if !type_matches(item) {
         return Err(AppError::new(
             "library-type-mismatch",
@@ -200,7 +209,13 @@ pub fn derive(
         item.spec_status = "not-applicable".into();
         i.tag_status = "not-applicable".into();
     } else {
-        if item.imdb.is_empty() {
+        if item
+            .error
+            .as_ref()
+            .is_some_and(|error| error.code == "imdb-title-mismatch")
+        {
+            i.issues.push("imdb-title-mismatch".into());
+        } else if item.imdb.is_empty() {
             i.issues.push("missing-imdb".into());
         }
         if item.spec_status == "missing" {
@@ -325,10 +340,13 @@ pub fn apply(item: &mut MediaItem, annotation: Option<&Annotation>) {
         item.inspection.ignored_issues = ignored;
     }
     if let Some(error) = &item.error {
-        item.inspection.xml_valid = false;
-        let issue = if ["invalid-xml", "invalid-encoding"].contains(&error.code.as_str()) {
+        let issue = if error.code == "imdb-title-mismatch" {
+            "imdb-title-mismatch"
+        } else if ["invalid-xml", "invalid-encoding"].contains(&error.code.as_str()) {
+            item.inspection.xml_valid = false;
             "xml-error"
         } else {
+            item.inspection.xml_valid = false;
             "read-error"
         };
         if !item.inspection.issues.iter().any(|i| i == issue) {

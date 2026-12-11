@@ -1,7 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {columnWidths, defaultColumns, moveColumn, visibleColumns} from '../src/catalog-layout.ts';
+import {catalogBusinessWidth,columnWidths, defaultColumns, moveColumn, visibleColumns} from '../src/catalog-layout.ts';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
 import {defaultPresentation, splitPixels, taskPixels} from '../src/window-state.ts';
+
+test('column budget matches the original header padding, gaps and end guard',async()=>{
+ const source=await readFile(new URL('../../macos/web/index.html',import.meta.url),'utf8');
+ const original=source.split('\n').find(line=>line.startsWith('function catalogBusinessWidth('));
+ assert.ok(original);
+ for(const width of [330,538,900])for(const count of [1,3,5])for(const gap of [6,8,12]){
+  const context={TOOL_COLUMN_WIDTH:34,CATALOG_GRID_END_GUARD:8,q:()=>({clientWidth:width}),getComputedStyle:()=>({paddingLeft:'6.71875px',paddingRight:'0px',columnGap:String(gap)})};
+  vm.createContext(context);
+  const baseline=vm.runInContext(original+';catalogBusinessWidth('+count+')',context);
+  assert.equal(catalogBusinessWidth(width,6.71875,count,gap),baseline);
+ }
+});
 
 test('all original columns fit narrow, default and wide containers without overflow',()=>{
  for(const width of [180,250,330,420,700,1600]){

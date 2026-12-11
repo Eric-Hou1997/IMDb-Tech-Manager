@@ -1,6 +1,5 @@
 use super::*;
 use serde_json::Value;
-use std::io::Read;
 
 /// New mirrors take precedence, including a cleared record. Never resurrect an
 /// older archive when an existing local mirror is unreadable or invalid.
@@ -9,24 +8,10 @@ pub(super) fn record(db: &Connection, path: &Path) -> Result<Option<Value>> {
     if let Some(directory) = db.path().and_then(|p| Path::new(p).parent()) {
         let target = directory.join("ownership").join(format!("{key}.json"));
         match std::fs::symlink_metadata(&target) {
-            Ok(meta) => {
+            Ok(_) => {
                 paths::checked(&target)?;
-                if !meta.is_file() || meta.len() > library::MAX_NFO_BYTES {
-                    return Err(AppError::new(
-                        "unsafe-skip",
-                        "Ownership sidecar exceeds read limit",
-                    ));
-                }
-                let mut bytes = vec![];
-                std::fs::File::open(&target)
-                    .and_then(|f| f.take(library::MAX_NFO_BYTES + 1).read_to_end(&mut bytes))
+                let bytes = paths::read_limited(&target, library::MAX_NFO_BYTES)
                     .map_err(|e| AppError::new("unsafe-skip", e).at(target.display()))?;
-                if bytes.len() as u64 > library::MAX_NFO_BYTES {
-                    return Err(AppError::new(
-                        "unsafe-skip",
-                        "Ownership sidecar grew beyond read limit",
-                    ));
-                }
                 let value: Value = serde_json::from_slice(&bytes)
                     .map_err(|_| AppError::new("unsafe-skip", "Invalid ownership sidecar JSON"))?;
                 return if value["engine"]

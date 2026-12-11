@@ -1,5 +1,5 @@
 /// Native parsed-cache revision; independent of the frozen legacy cache schema.
-pub const PARSER_VERSION: i64 = 2;
+pub const PARSER_VERSION: i64 = 3;
 use crate::{
     specs::{SourceSpecs, SourceStatus},
     *,
@@ -116,6 +116,9 @@ pub fn decode_raw(imdb: &str, metadata: &[u8], packed: &[u8]) -> Result<(String,
     ]
     .iter()
     .any(|marker| lower.contains(marker))
+        // Successful pages also load WAF scripts. Use the same verified title
+        // and technical-payload contract as live acquisition before rejecting.
+        && crate::specs::parse_page(imdb, &page).is_err()
     {
         return Err(AppError::new(
             "imdb-waf-challenge",

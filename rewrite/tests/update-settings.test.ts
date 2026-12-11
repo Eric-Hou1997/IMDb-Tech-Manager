@@ -43,3 +43,15 @@ test('closing the window before initialization completes never starts an update 
  let complete!:(value:any)=>void;const calls:string[]=[];native.setHandler(async(command:string)=>{calls.push(command);if(command==='update_identity')return new Promise(r=>complete=r);if(command==='update_status')return null;assert.fail(command);});
  const page=mount(true);page.dispose();complete({os:'darwin'});await settled();assert.ok(!calls.includes('update_check'));
 });
+test('available update waits for the original download button before showing confirmation',async()=>{
+ const calls:string[]=[];native.setHandler(async(command:string,args:any)=>{calls.push(command);if(command==='update_identity')return {os:'darwin',channel:'macos-app'};if(command==='update_status')return null;if(command==='update_check')return {operation_id:'check',phase:'available',version:'5.0.1'};assert.equal(command,'update_install');assert.equal(args.id,'check');return {operation_id:'check',phase:'verified',version:'5.0.1'};});
+ const page=mount(true);try{
+  await settled();assert.equal(page.state.stateText.value,'最新版本 5.0.1 可用');assert.equal(page.state.checkText.value,'下载并安装');assert.equal(page.state.installPrompt.value,false);
+  page.state.activate();assert.equal(page.state.installPrompt.value,true);assert.ok(!calls.includes('update_install'));
+  page.state.installPrompt.value=false;page.state.activate();await page.state.install();assert.equal(calls.filter(c=>c==='update_install').length,1);
+ }finally{page.dispose();}
+});
+test('checking and failures keep the original actionable state and retry label',async()=>{
+ let finish!:(value:any)=>void;native.setHandler(async(command:string)=>{if(command==='update_identity')return {os:'darwin'};if(command==='update_status')return null;if(command==='update_check')return new Promise(r=>finish=r);assert.fail(command);});
+ const page=mount(true);try{await settled();assert.equal(page.state.checkText.value,'正在检查…');assert.equal(page.state.stateText.value,'正在检查 GitHub 正式发布…');finish({phase:'up-to-date',version:'5.0.0'});await settled();assert.equal(page.state.checkText.value,'已是最新版本');assert.equal(page.state.stateText.value,'已是最新版本 5.0.0');native.setHandler(async()=>{throw {code:'update-offline',message:'Offline'};});await page.state.check();assert.equal(page.state.checkText.value,'重试检查');assert.equal(page.state.stateText.value,'检查失败：Offline');}finally{page.dispose();}
+});

@@ -14,6 +14,9 @@ export function defaultColumns(): CatalogColumns {
 export function visibleColumns(columns: CatalogColumns): CatalogColumn[] {
   return columns.order.filter(key => columns.visible.includes(key));
 }
+export function catalogBusinessWidth(width: number, padding: number, columnCount: number, gap = 8): number {
+  return Math.max(0, width - padding - 26 - 9 - 34 - 8 - gap * (columnCount + 2));
+}
 export function fitWidths(requested: number[], floors: number[], available: number): number[] {
   if (!requested.length) return [];
   if (available <= 0) return requested;

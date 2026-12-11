@@ -15,6 +15,28 @@ fn setup() -> (tempfile::TempDir, Writer, PathBuf, Vec<u8>) {
     (temp, writer, path, candidate)
 }
 #[test]
+fn write_validates_the_same_file_size_limit_as_the_index_before_replacement() {
+    let (_temp, writer, path, candidate) = setup();
+    let limit = library::MAX_NFO_BYTES;
+    fs::OpenOptions::new()
+        .write(true)
+        .open(&path)
+        .unwrap()
+        .set_len(limit + 1)
+        .unwrap();
+    let failure = writer
+        .commit(
+            "size-limit",
+            &path,
+            &hash(ORIGINAL.as_bytes()),
+            &candidate,
+            |_| Ok(()),
+        )
+        .unwrap_err();
+    assert_eq!(failure.code, "nfo-too-large");
+    assert_eq!(fs::metadata(&path).unwrap().len(), limit + 1);
+}
+#[test]
 fn candidate_preserves_protected_bytes_and_marks_stale() {
     let (_tmp, _writer, _path, candidate) = setup();
     specs::validate_specs_only(ORIGINAL.as_bytes(), &candidate).unwrap();

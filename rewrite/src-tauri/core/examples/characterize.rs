@@ -23,9 +23,12 @@ fn main() {
         }
         "connection-specs" => serde_json::to_value(ai::job::connection_specs()).unwrap(),
         "html-page" => serde_json::to_value(
-            specs::parse_page("tt1234567", value["page"].as_str().unwrap())
-                .unwrap()
-                .specs,
+            specs::parse_page(
+                value["imdb"].as_str().unwrap_or("tt1234567"),
+                value["page"].as_str().unwrap(),
+            )
+            .unwrap()
+            .specs,
         )
         .unwrap(),
         "request" => {

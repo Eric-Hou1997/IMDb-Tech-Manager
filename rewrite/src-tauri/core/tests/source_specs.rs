@@ -1,4 +1,40 @@
 use itm_core::{specs::*, Specs};
+
+#[test]
+fn metadata_shell_is_not_ready_and_valid_waf_integrated_payload_is_ready() {
+    let shell = format!(
+        "<html><head><title>IMDb Technical specifications</title>{}<script id='__IMDB_RUNTIME_CONFIG__'>{{}}</script></head><body></body></html>",
+        " ".repeat(21000)
+    );
+    assert_eq!(
+        parse_page("tt3291150", &shell).unwrap_err().code,
+        "imdb-layout-unrecognized"
+    );
+    let title = serde_json::json!({
+        "id": "tt3291150",
+        "runtimes": {"edges": []},
+        "technicalSpecifications": {"cameras": {"items": [
+            {"camera": "Sony CineAlta Venice", "attributes": []}
+        ]}}
+    });
+    let page = format!(
+        "<script>var awsWafCookieDomainList=[];</script><script id='__NEXT_DATA__'>{}</script>",
+        serde_json::json!({"props":{"pageProps":{"aboveTheFoldData":title}}})
+    );
+    let ready = parse_page("tt3291150", &page).unwrap();
+    assert_eq!(ready.status, SourceStatus::Ok);
+    assert_eq!(ready.specs["Camera"], ["Sony CineAlta Venice"]);
+    assert_eq!(
+        parse_page("tt2333784", &page).unwrap_err().code,
+        "imdb-title-mismatch"
+    );
+    assert!(parse_page(
+        "tt3291150",
+        "<script>var AwsWafIntegration={};</script><div id='challenge-container'>Verify that you're not a robot</div>"
+    )
+    .is_err());
+}
+
 fn fetched() -> SourceSpecs {
     SourceSpecs {
         status: Default::default(),
@@ -84,11 +120,41 @@ fn source_change_marks_owned_tags_stale_and_ambiguous_source_fails_closed() {
     );
 }
 #[test]
+fn technical_page_uses_the_requested_title_among_related_titles() {
+    let title = |id: &str, camera: &str| {
+        serde_json::json!({
+            "id":id, "runtimes":{"edges":[]}, "technicalSpecifications":{"cameras":{"items":[{"camera":camera}]}}
+        })
+    };
+    let other = title("tt7654321", "Other Camera");
+    let correct = title("tt1234567", "Requested Camera");
+    let page = |v| format!("<script id='__NEXT_DATA__'>{v}</script>");
+    let mixed = page(serde_json::json!({"suggestions":[other], "title":correct}));
+    assert_eq!(
+        parse_page("tt1234567", &mixed).unwrap().specs["Camera"],
+        ["Requested Camera"]
+    );
+    let wrong = page(
+        serde_json::json!({"props":{"pageProps":{"contentData":{"data":{"title":other}}}}, "related":[correct]}),
+    );
+    assert_eq!(
+        parse_page("tt1234567", &wrong).unwrap_err().code,
+        "imdb-title-mismatch"
+    );
+    let incomplete = page(title("tt1234567", " "));
+    assert!(parse_page("tt1234567", &incomplete).is_err());
+}
+#[test]
 fn structured_page_identity_empty_and_invalid_json_are_distinct() {
     let value = serde_json::json!({"props":{"title":{"id":"tt1234567","runtimes":{"edges":[]},"technicalSpecifications":{"cameras":{"items":[{"camera":" A "},{"camera":"a"}]}}}}});
     let page = format!("<script type='application/json' id='__NEXT_DATA__'>{value}</script>");
     let parsed = parse_page("tt1234567", &page).unwrap();
     assert_eq!(parsed.specs["Camera"], vec!["A"]);
+    let pending = page.replace(r#""id":"tt1234567","#, "");
+    assert_eq!(
+        parse_page("tt1234567", &pending).unwrap_err().code,
+        "imdb-identity-unconfirmed"
+    );
     assert_eq!(
         parse_page("tt7654321", &page).unwrap_err().code,
         "imdb-title-mismatch"

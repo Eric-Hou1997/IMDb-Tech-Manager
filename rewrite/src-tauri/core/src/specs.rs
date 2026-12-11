@@ -39,19 +39,22 @@ fn attrs(item: &Value) -> Vec<String> {
         .filter(|s| !s.is_empty())
         .collect()
 }
-fn find_title(value: &Value) -> Option<&Value> {
-    if value.get("runtimes").is_some() && value.get("technicalSpecifications").is_some() {
+fn find_title<'a>(value: &'a Value, imdb: Option<&str>) -> Option<&'a Value> {
+    if value.get("runtimes").is_some()
+        && value.get("technicalSpecifications").is_some()
+        && (imdb.is_none() || value["id"].as_str() == imdb)
+    {
         return Some(value);
     }
     match value {
-        Value::Object(m) => m.values().find_map(find_title),
-        Value::Array(a) => a.iter().find_map(find_title),
+        Value::Object(m) => m.values().find_map(|v| find_title(v, imdb)),
+        Value::Array(a) => a.iter().find_map(|v| find_title(v, imdb)),
         _ => None,
     }
 }
 // Structured Next data stays authoritative; source::parse_page coordinates HTML fallbacks.
 pub fn parse_next_data(value: &Value) -> Result<Specs> {
-    let title = find_title(value).ok_or_else(|| {
+    let title = find_title(value, None).ok_or_else(|| {
         AppError::new(
             "imdb-payload-missing",
             "No structured IMDb technical title found",

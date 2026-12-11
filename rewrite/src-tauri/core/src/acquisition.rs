@@ -45,3 +45,22 @@ pub fn http_status(status: u16) -> Result<()> {
     error.retryable = retryable;
     Err(error)
 }
+
+/// The first HTTP response can precede hydration. Only retry failures for
+/// which the system WebView can obtain a complete page.
+pub fn needs_webview(error: &AppError) -> bool {
+    matches!(
+        error.code.as_str(),
+        "imdb-waf-challenge"
+            | "imdb-http-forbidden"
+            | "imdb-layout-unrecognized"
+            | "imdb-json-invalid"
+            | "imdb-payload-missing"
+            | "imdb-empty-unconfirmed"
+            | "imdb-identity-unconfirmed"
+            | "imdb-schema-invalid"
+            | "imdb-connection-failed"
+            | "imdb-timeout"
+            | "imdb-network"
+    )
+}

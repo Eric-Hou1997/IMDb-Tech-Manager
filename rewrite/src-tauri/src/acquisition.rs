@@ -137,19 +137,10 @@ pub(crate) async fn run_fetch(
         desktop
             .store
             .record_fetch_attempt(id, "http", result.as_ref().err().cloned())?;
-        if result.as_ref().is_err_and(|error| {
-            matches!(
-                error.code.as_str(),
-                "imdb-waf-challenge"
-                    | "imdb-http-forbidden"
-                    | "imdb-layout-unrecognized"
-                    | "imdb-json-invalid"
-                    | "imdb-payload-missing"
-                    | "imdb-connection-failed"
-                    | "imdb-timeout"
-                    | "imdb-network"
-            )
-        }) {
+        if result
+            .as_ref()
+            .is_err_and(product_core::acquisition::needs_webview)
+        {
             if let Err(error) = app.emit("fetch-browser-fallback", &record) {
                 eprintln!("fetch-event: {error}");
             }

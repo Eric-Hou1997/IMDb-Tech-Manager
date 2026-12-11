@@ -166,6 +166,7 @@ fn main() {
         writing::preview_tags,
         writing::preview_rules,
         ai_jobs::ai_settings,
+        ai_jobs::ai_enabled,
         ai_jobs::save_ai_settings,
         ai_jobs::ai_settings_receipt,
         ai_jobs::generate_ai,

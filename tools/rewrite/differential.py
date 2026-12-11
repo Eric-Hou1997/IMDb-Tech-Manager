@@ -6,6 +6,7 @@ Build `cargo build -p itm-core --example characterize` in rewrite/src-tauri firs
 """
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 
@@ -13,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("legacy", ROOT / "macos/engine/mac-engine.py")
 legacy = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(legacy)
-binary = ROOT / "rewrite/src-tauri/target/debug/examples/characterize"
+binary = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "rewrite/src-tauri/target")) / "debug/examples/characterize"
 
 
 def rust(value):

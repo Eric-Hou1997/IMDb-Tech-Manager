@@ -31,8 +31,8 @@ import CatalogHeader from './CatalogHeader.vue';
 import CatalogList from './CatalogList.vue';
 import {clearFilters, pillClass, sortItems, statusLabel, tvRows} from './catalog-presentation';
 import {syncProductLayout} from './product-layout';
-import {columnDefinitions, defaultColumns, columnWidths, visibleColumns} from './catalog-layout';
-import type {CatalogColumn, CatalogColumns, LegacyRoot, OnboardingInfo} from './contracts';
+import {catalogBusinessWidth,columnDefinitions, defaultColumns, columnWidths, visibleColumns} from './catalog-layout';
+import type {AutomaticStatus,CatalogColumn, CatalogColumns, LegacyRoot, OnboardingInfo} from './contracts';
 import logo from './assets/ITM_logo_letter_only.png';
 const emit = defineEmits<{ ready: [] }>();
 const presentation = reactive(defaultPresentation());
@@ -43,7 +43,7 @@ const dragging = ref(false);
 const settingsOpen = ref(false), settingsMounted=ref(false);
 watch(settingsOpen,value=>{if(value)settingsMounted.value=true;});
 const totals = reactive({movie: 0, tv: 0});
-const dimensions = reactive({width: 1000, height: 760, toolbar: 95, library: 520, padding: 12});
+const dimensions = reactive({width: 1000, height: 760, toolbar: 95, library: 520, padding: 12, gap: 8});
 const workspace = ref<HTMLElement>();
 const productWindow = ref<HTMLElement>();
 const libraryTools = ref<HTMLElement>();
@@ -100,6 +100,7 @@ const allTvItems = shallowRef<MediaItem[]>([]);
 const tvTree = computed(() => tvRows(page.value.items, allTvItems.value, views.tv));
 const tasks = shallowRef<Task[]>([]);
 const job=shallowRef<TaskJob|null>(null),aiRuntime=shallowRef<AiRuntime|null>(null),aiFailures=shallowRef<MediaItem[]>([]);
+const automaticStatus=shallowRef<AutomaticStatus|null>(null),aiEnabled=ref(false);
 const historyText=ref('暂无历史任务'),historyFixed=ref(false);
 let historyToken=0;
 async function taskTab(history:boolean){
@@ -148,16 +149,19 @@ async function refresh(strict = false) {
     if (!disposed && token === refreshToken) {
       page.value = {...result, items: sortItems(result.items, snapshot)};
       allTvItems.value = all.items;
-      const inspected = detail.value && all.items.find(item=>item.id===detail.value?.id&&item.source_hash===detail.value?.source_hash);
+      const inspected = detail.value && all.items.find(item=>item.id===detail.value?.id);
       // The cached NFO layer is unchanged. Refresh only the read-time hints,
       // retaining Inspector facts and any unsaved spec/tag drafts.
-      if(inspected)detail.value={...detail.value!,inspection:inspected.inspection};
+      if(inspected && inspected.source_hash===detail.value?.source_hash)detail.value={...detail.value!,inspection:inspected.inspection};
       const ids = new Set(all.items.map(item=>item.id));
       views[requestedSpace].selected=views[requestedSpace].selected.filter(id=>ids.has(id));
+      // A completed fetch/generation changes the actual NFO. Refresh the
+      // current Inspector through its authoritative reader before the next edit.
+      if(inspected && inspected.source_hash!==detail.value?.source_hash && !busy.value)await inspectId(inspected.id);
     }
-    const [history,runtime,failures]=await Promise.all([invoke<Task[]>('task_history'),invoke<AiRuntime>('ai_runtime'),invoke<MediaItem[]>('ai_failure_items')]);
+    const [history,runtime,failures,automatic,enabled]=await Promise.all([invoke<Task[]>('task_history'),invoke<AiRuntime>('ai_runtime'),invoke<MediaItem[]>('ai_failure_items'),invoke<AutomaticStatus>('automatic_status'),invoke<boolean>('ai_enabled')]);
     const current=currentTask(history), currentJob=current?await invoke<TaskJob>('task_job',{id:current.id}):null;
-    if (!disposed && token === refreshToken) {tasks.value = history;job.value=currentJob;aiRuntime.value=runtime;aiFailures.value=failures;}
+    if (!disposed && token === refreshToken) {tasks.value = history;job.value=currentJob;aiRuntime.value=runtime;aiFailures.value=failures;automaticStatus.value=automatic;aiEnabled.value=enabled;}
     if (!disposed && token === refreshToken) checkPreview(history);
     if (!disposed && token === refreshToken) checkAdoptions(history);
   } catch (e) { if (strict) throw e; if (!disposed && token === refreshToken) report(e); }
@@ -265,7 +269,7 @@ const actionIds = computed(() => view.value.selected.length ? [...view.value.sel
 const scopeInfo=computed(()=>scopeSummary(actionIds.value.map(id=>detail.value?.id===id?detail.value:allTvItems.value.find(item=>item.id===id)).filter((item):item is MediaItem=>!!item),!!view.value.selected.length));
 const columns = computed(() => (space.value==='movie' ? presentation.movie_columns : presentation.tv_columns) ?? defaultColumns());
 const columnKeys = computed(()=>visibleColumns(columns.value));
-const widths = computed(()=>columnWidths(columns.value,Math.max(0,dimensions.library-dimensions.padding-26-9-34-2-8*(columnKeys.value.length+2))));
+const widths = computed(()=>columnWidths(columns.value,catalogBusinessWidth(dimensions.library,dimensions.padding,columnKeys.value.length,dimensions.gap)));
 const gridStyle = computed(()=>({gridTemplateColumns:['26px','9px',...widths.value.map(width=>`${width.toFixed(2)}px`),'34px'].join(' ')}));
 function saveColumns(value:CatalogColumns) {if(space.value==='movie')presentation.movie_columns=value;else presentation.tv_columns=value;}
 const filterOptions = [ ['all','全部状态'], ['non-optimal','非最佳（未达 AI 完成）'], ['ai','AI 完成'], ['local','规则完成'], ['ready','可生成'], ['nospec','缺 Spec'], ['error','有问题'], ['missing-imdb','缺 IMDb ID'], ['xml-error','XML 错误'], ['clear-all','清除全部筛选'] ];
@@ -506,7 +510,7 @@ function measure() {
  dimensions.toolbar=Math.max(67, libraryTools.value?.offsetHeight ?? 95);
  dimensions.library=libraryTools.value?.clientWidth ?? 520;
  const header=workspace.value?.querySelector<HTMLElement>('#listHeader');
- if(header){const style=getComputedStyle(header);dimensions.padding=(parseFloat(style.paddingLeft)||0)+(parseFloat(style.paddingRight)||0);}
+ if(header){const style=getComputedStyle(header);dimensions.library=header.clientWidth;dimensions.padding=(parseFloat(style.paddingLeft)||0)+(parseFloat(style.paddingRight)||0);dimensions.gap=parseFloat(style.columnGap)||8;}
 }
 function drag(event: PointerEvent, kind: 'split'|'task') {
  if(event.button!==0)return;stopDrag?.();event.preventDefault();
@@ -541,8 +545,8 @@ onUnmounted(()=>{observer?.disconnect();removeEventListener('resize',scheduleLay
   <header class="top">
    <img class="logo" :src="logo" alt="IMDb Tech Manager">
    <div class="brand"><h1>IMDb Tech Manager <span class="muted" id="version">v5.0.0</span></h1><p>NFO检查·技术规格·标签管理·批量任务</p></div>
-   <div class="statusLine"><span class="pill" :class="{ok:!loading&&!error,bad:!!error}">{{loading?'正在读取资料库…':error?'资料库需要检查':`${totals.movie+totals.tv} 个 NFO`}}</span><span v-if="running" class="pill optional warn">正在处理当前媒体库</span></div>
-   <div class="topActions"><button id="refreshLibrary" class="btn" :disabled="busy||loading||!roots.length" @click="scan">刷新当前媒体库</button><button id="openSettings" class="btn" @click="settingsOpen=true">设置</button></div>
+   <div class="statusLine"><span id="libraryState" class="pill" :class="{ok:!loading&&!error,bad:!!error}">{{loading?'正在读取资料库…':error?'资料库读取失败':`NFO ${totals.movie+totals.tv} 个`}}</span><span id="agentState" class="pill optional" :class="{ok:automaticStatus?.enabled}">{{automaticStatus ? automaticStatus.enabled?'Tech Spec 自动获取：运行中':'Tech Spec 自动获取：已停止' : 'Tech Spec 自动获取：—'}}</span><span id="aiRuntimeState" class="pill optional" :class="{ok:aiEnabled&&!aiRuntime?.paused,bad:aiEnabled&&aiRuntime?.paused}">{{!aiEnabled?'AI Runtime：未配置':aiRuntime?.paused?`AI Runtime：${aiRuntime.reason_kind||'已暂停'}`:'AI Runtime：运行中'}}</span></div>
+   <div class="topActions"><button id="refreshLibrary" class="btn" :disabled="busy||loading" @click="scan">刷新当前媒体库</button><button id="openSettings" class="btn" @click="settingsOpen=true">设置</button></div>
   </header>
   <nav class="nav" aria-label="媒体空间"><button :class="{active:space==='movie'}" :aria-pressed="space==='movie'" @click="switchSpace('movie')">电影 <span>({{totals.movie}})</span></button><button :class="{active:space==='tv'}" :aria-pressed="space==='tv'" @click="switchSpace('tv')">电视剧 <span>({{totals.tv}})</span></button></nav>
   <main ref="workspace" class="workspace">
@@ -558,7 +562,6 @@ onUnmounted(()=>{observer?.disconnect();removeEventListener('resize',scheduleLay
     <div id="libraryList" class="list" :class="{compact:columns.compact}" role="list" aria-label="NFO 列表">
      <div v-if="loading" class="empty" role="status">正在读取 NFO…</div>
      <div v-else-if="startupFailed" class="empty" role="alert">启动未完成。<button class="btn" @click="initialize">重新连接</button></div>
-     <div v-else-if="!roots.length" class="empty">当前媒体空间尚未配置资料库。<br><button class="btn" @click="settingsOpen=true">设置资料库</button></div>
      <div v-else-if="!page.total" class="empty">当前组合条件没有匹配的 NFO</div>
      <CatalogList v-if="!loading && !startupFailed && page.total" :space="space" :items="page.items" :all-tv-items="allTvItems" :view="view" :columns="columnKeys" :grid="gridStyle" :current="detail?.id ?? null" :locale="configuration.locale" @inspect="clickItem" @check="checkItem" @context="showContext" @expand="toggleExpanded" @season="selectSeason" />
     </div>
@@ -587,7 +590,7 @@ onUnmounted(()=>{observer?.disconnect();removeEventListener('resize',scheduleLay
  </div>
  <div class="toast" id="toast" :class="{show:notice}"><span id="toastText">{{notice}}</span><button class="btn" :class="{hide:!noticeUndo||!lastWrite}" id="undoBtn" :disabled="busy" @click="undoInspector">撤销</button></div>
  <Onboarding v-if="onboardingInfo" :configuration="configuration" :info="onboardingInfo" @skip="onboardingInfo=null" @saved="configuration=$event;pendingLegacy=[];onboardingInfo=null;scheduleRefresh()" @notice="showNotice" />
- <ProductDialog v-if="settingsMounted" id="settingsModal" :visible="settingsOpen" title="设置" :inactive="cacheModalOpen" :busy="rootsBusy||cacheBusy||lifecycleBusy||aiSettingsBusy||automaticBusy" @close="closeSettings"><div class="card"><h3>应用</h3><LifecyclePanel @dirty="lifecycleDirty=$event" @busy="lifecycleBusy=$event" /></div><div class="card" id="rootSettings"><h3>文件来源与 Tech Spec 自动获取</h3><RootSettings :configuration="configuration" :pending-legacy="pendingLegacy" @notice="showNotice" @changed="configuration=$event;detail=null;scheduleRefresh()" @confirmed="pendingLegacy=[]" @dirty="rootsDirty=$event" @busy="rootsBusy=$event"><template #after-roots><CacheSettings @dirty="cacheDirty=$event" @modal="cacheModalOpen=$event" @busy="cacheBusy=$event" /></template><template #footer="root"><AutomaticPanel @dirty="automaticDirty=$event" @busy="automaticBusy=$event"><button id="saveRoots" class="btn blue" :disabled="root.busy||root.conflict" @click="root.save">保存分类资料库</button></AutomaticPanel></template></RootSettings></div><div class="card"><AiGenerator :active="settingsOpen" :blocked="false" @notice="showNotice" @dirty="aiSettingsDirty=$event" @busy="aiSettingsBusy=$event" /></div><div class="card" style="border-color:#6d3037"><h3>退出</h3><div class="muted" style="margin-bottom:9px">退出将同时停止后台 Agent 和常驻引擎（本次会话不再自动重启；登录自启仍按上方设置生效）。</div><button id="quitApp" class="btn danger" @click="action(()=>invoke('quit_probe'))">退出 IMDb Tech Manager</button></div><AboutPanel :active="settingsOpen" @notice="showNotice" /></ProductDialog>
+ <ProductDialog v-if="settingsMounted" id="settingsModal" :visible="settingsOpen" title="设置" :inactive="cacheModalOpen" :busy="rootsBusy||cacheBusy||lifecycleBusy||aiSettingsBusy||automaticBusy" @close="closeSettings"><div class="card"><h3>应用</h3><LifecyclePanel @dirty="lifecycleDirty=$event" @busy="lifecycleBusy=$event" /></div><div class="card" id="rootSettings"><h3>文件来源与 Tech Spec 自动获取</h3><RootSettings :configuration="configuration" :pending-legacy="pendingLegacy" @notice="showNotice" @changed="configuration=$event;detail=null;scheduleRefresh()" @confirmed="pendingLegacy=[]" @dirty="rootsDirty=$event" @busy="rootsBusy=$event"><template #after-roots><CacheSettings @dirty="cacheDirty=$event" @modal="cacheModalOpen=$event" @busy="cacheBusy=$event" /></template><template #footer="root"><AutomaticPanel @status="automaticStatus=$event" @dirty="automaticDirty=$event" @busy="automaticBusy=$event"><button id="saveRoots" class="btn blue" :disabled="root.busy||root.conflict" @click="root.save">保存分类资料库</button></AutomaticPanel></template></RootSettings></div><div class="card"><AiGenerator :active="settingsOpen" :blocked="false" @notice="showNotice" @dirty="aiSettingsDirty=$event" @busy="aiSettingsBusy=$event" /></div><div class="card" style="border-color:#6d3037"><h3>退出</h3><div class="muted" style="margin-bottom:9px">退出将同时停止后台 Agent 和常驻引擎（本次会话不再自动重启；登录自启仍按上方设置生效）。</div><button id="quitApp" class="btn danger" @click="action(()=>invoke('quit_probe'))">退出 IMDb Tech Manager</button></div><AboutPanel :active="settingsOpen" @notice="showNotice" /></ProductDialog>
  <CatalogContext v-if="contextMenu" :items="contextMenu.items" :x="contextMenu.x" :y="contextMenu.y" :platform="nativePlatform" @close="contextMenu=null" @command="contextCommand" />
  <PreviewResults v-if="preview" :entries="preview.entries" :engine="preview.task.batch!.engine" :busy="busy" @close="preview=null;++previewToken" @approve="approvePreview" />
 </template>

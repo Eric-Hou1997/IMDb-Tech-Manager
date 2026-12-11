@@ -323,6 +323,37 @@ fn downloaded_pages_reparse_after_parser_upgrade_without_http_and_keep_the_origi
     );
 }
 #[test]
+fn valid_technical_page_with_waf_integration_remains_reusable() {
+    let (temp, store, item, request) = setup();
+    let original = fs::read(&item.path).unwrap();
+    store.begin_fetch(request.clone()).unwrap();
+    // A successful IMDb page may still load AWS WAF integration scripts.
+    let page = format!(
+        "{}<script src='https://token.awswaf.com/integration.js'>AwsWafIntegration</script>",
+        downloaded_page()
+    );
+    assert!(store.retain_fetch_page("fetch", &page).unwrap());
+    store
+        .finish_fetch(
+            "fetch",
+            Ok(itm_core::specs::parse_page("tt1234567", &page).unwrap()),
+        )
+        .unwrap();
+    assert_eq!(store.imdb_cache_status().unwrap().raw_count, 1);
+    let db = rusqlite::Connection::open(temp.path().join("state.sqlite")).unwrap();
+    db.execute("UPDATE imdb_cache SET parser_version=0", [])
+        .unwrap();
+    let mut request = request;
+    request.operation_id = "reparse-waf-integration".into();
+    let (record, execute) = store.begin_fetch(request).unwrap();
+    assert!(!execute && record.cached && record.attempts.is_empty());
+    assert_eq!(
+        record.source.unwrap().specs["Camera"],
+        ["Downloaded Camera"]
+    );
+    assert_eq!(fs::read(&item.path).unwrap(), original);
+}
+#[test]
 fn raw_cache_rejects_challenges_mismatched_titles_and_late_cancelled_responses() {
     let (_temp, store, _, request) = setup();
     store.begin_fetch(request).unwrap();
@@ -331,6 +362,8 @@ fn raw_cache_rejects_challenges_mismatched_titles_and_late_cancelled_responses()
     for bad in [
         "<div>awswafintegration</div>".into(),
         page.replace("tt1234567", "tt7654321"),
+        format!("{} AwsWafIntegration", page.replace("tt1234567", "tt7654321")),
+        "<script id='__NEXT_DATA__'>{\"props\":{\"title\":{\"id\":\"tt1234567\"}}}</script>AwsWafIntegration".into(),
         "x".repeat(8 * 1024 * 1024 + 1),
     ] {
         assert!(store.retain_fetch_page("fetch", &bad).is_err());

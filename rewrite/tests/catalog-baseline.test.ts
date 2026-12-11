@@ -162,6 +162,8 @@ test('Inspector overview identity, status controls and issues reproduce the orig
  }
  const malformed=item('bad', {error:{code:'invalid-xml',message:'Unclosed movie element',path:'/media/bad.nfo',operation_id:null,retryable:false}});
  assert.equal(issueMessage(malformed, 'xml-error'), 'Unclosed movie element');
+ assert.equal(issueLabel('imdb-title-mismatch'), 'IMDb ID');
+ assert.equal(issueMessage(malformed, 'imdb-title-mismatch'), '不一致');
 });
 test('original AI hints and persisted failure text use the same Inspector DOM and labels',async()=>{
  const kinds:string[]=vm.runInContext('Object.keys(ISSUE_KIND_TEXT)',context);

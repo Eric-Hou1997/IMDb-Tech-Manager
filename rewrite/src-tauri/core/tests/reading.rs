@@ -49,6 +49,38 @@ fn query(space: Space) -> CatalogQuery {
     }
 }
 #[test]
+fn only_regular_nfos_are_eligible_for_reading() {
+    let (_temp, _store, config) = setup();
+    let root = &config.roots[0];
+    let entry = Path::new(&root.path).join("directory.nfo");
+    fs::create_dir(&entry).unwrap();
+    assert_eq!(
+        library::read_bytes(root, &entry).unwrap_err().code,
+        "read-failed"
+    );
+    #[cfg(unix)]
+    {
+        let socket = Path::new(&root.path).join("socket.nfo");
+        let _owner = std::os::unix::net::UnixListener::bind(&socket).unwrap();
+        assert_eq!(
+            library::read_bytes(root, &socket).unwrap_err().code,
+            "read-failed"
+        );
+    }
+}
+#[test]
+fn imported_no_tech_status_stays_empty() {
+    let (_temp, _store, config) = setup();
+    let item = library::parse(
+        &config.roots[0],
+        Path::new("empty.nfo"),
+        br#"<movie><technicalspecs source="IMDb" imdbid="tt33764258" status="no-tech"/></movie>"#,
+    )
+    .unwrap();
+    assert_eq!(item.spec_status, "empty");
+    assert_eq!(item.inspection.lifecycle, "spec-empty");
+}
+#[test]
 fn original_root_access_test_is_confirmed_read_only_and_reports_offline_or_unsafe_paths() {
     let (_temp, store, config) = setup();
     let path = Path::new(&config.roots[0].path);

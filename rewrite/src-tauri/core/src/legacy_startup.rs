@@ -79,7 +79,8 @@ impl Registration {
         let owned = dictionary.get("Label").and_then(|v| v.as_string()) == Some(label)
             && match (label, arguments.as_deref()) {
                 ("com.local.imdb-tech-manager", Some([exe, "--agent"])) => {
-                    exe.ends_with("/IMDb Tech Manager.app/Contents/MacOS/imdb-tech-manager")
+                    exe.ends_with("/IMDb Tech Manager.app/Contents/MacOS/IMDbTechManagerCore")
+                        || exe.ends_with("/IMDb Tech Manager.app/Contents/MacOS/imdb-tech-manager")
                         || exe.ends_with(
                             "/Library/Application Support/IMDb Tech Manager/bin/imdb-tech-manager",
                         )

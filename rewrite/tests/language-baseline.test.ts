@@ -101,11 +101,17 @@ test('changing only the UI locale preserves unsaved root edits while actual root
  props.configuration={...props.configuration,revision:2,roots:[{id:'new',space:'movie',path:'/changed/root'}]};await nextTick();
  assert.equal(exposed.conflict.value,true);assert.equal(state.draft.value.roots[0].path,'/media/电影 设置');app.unmount();
 });
-test('About links follow all eight existing legal-document paths',async()=>{
+test('About links and current release facts preserve all eight original presentations',async()=>{
  const About=(await server.ssrLoadModule('/src/AboutPanel.vue')).default;
+ const dates:Record<string,string>={'zh-CN':'2026-10-04 发布','zh-Hant':'2026-10-04 發布','en-US':'Released October 4, 2026','fr-FR':'Publiée le 4 octobre 2026','ru-RU':'Выпущено 4 октября 2026','ja-JP':'2026年10月4日にリリース','es-ES':'Lanzado el 4 de octubre de 2026','th-TH':'เผยแพร่เมื่อ 4 ตุลาคม 2569'};
  for(const locale of languageData.options.map((o:any)=>o.code)){
   const model=new Languages(async()=>assert.fail('SSR cannot invoke native APIs'),()=>{});model.snapshot=snapshot(locale);
+  if(!['zh-CN','zh-Hant','en-US'].includes(locale)){
+   const pack=JSON.parse(await readFile(new URL(`../../language-packs/${locale}/r1/translations.json`,import.meta.url),'utf8'));
+   model.snapshot.web_messages=Object.fromEntries(Object.entries(pack.web).map(([key,text])=>[stableMessageID(key),text]));
+  }
   const html=await renderToString(createSSRApp({render:()=>h(About)}).provide(languageKey,model));
+  assert.ok(html.includes(dates[locale]),locale+': '+html.match(/<p[^>]*aboutMeta[^>]*>(.*?)<\/p>/)?.[1]);assert.ok(html.includes('v5.0.0'));assert.ok(html.includes('macOS · Windows · Linux'));
   const suffix=({'zh-Hant':'zh-Hant','en-US':'en','fr-FR':'fr','ru-RU':'ru','ja-JP':'ja','es-ES':'es','th-TH':'th'} as Record<string,string>)[locale];
   for(const name of ['PRIVACY','TERMS']){const path=suffix?`docs/legal/${name}.${suffix}.md`:`${name}.md`;await readFile(new URL('../../'+path,import.meta.url));assert.ok(html.includes('/blob/main/'+path));}
  }

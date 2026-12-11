@@ -102,7 +102,7 @@ impl Writer {
         let dir = self.operation(id)?;
         let mut receipt: Receipt =
             serde_json::from_slice(&fs::read(dir.join("operation.json")).map_err(io)?)?;
-        let actual = hash(&fs::read(self.authorize(&receipt.path)?).map_err(io)?);
+        let actual = hash(&crate::library::read_nfo(&self.authorize(&receipt.path)?)?);
         if receipt.state == "prepared"
             || receipt.state == "metadata-pending"
             || receipt.state == "replaced"
@@ -143,6 +143,12 @@ impl Writer {
         hook: impl Fn(Phase) -> Result<()>,
     ) -> Result<Receipt> {
         let path = self.authorize(path)?;
+        if candidate.len() as u64 > crate::library::MAX_NFO_BYTES {
+            return Err(
+                AppError::new("nfo-too-large", "Candidate NFO exceeds 32 MiB read limit")
+                    .at(path.display()),
+            );
+        }
         let dir = self.operation(id)?;
         let after = hash(candidate);
         let content =
@@ -179,7 +185,7 @@ impl Writer {
                 let backup = existing.native_backup.as_ref().ok_or_else(|| {
                     AppError::new("recovery-required", "Native metadata backup is missing")
                 })?;
-                if hash(&fs::read(backup).map_err(io)?) != existing.before {
+                if hash(&crate::library::read_nfo(backup)?) != existing.before {
                     return Err(AppError::new(
                         "backup-invalid",
                         "Native metadata backup hash mismatch",
@@ -203,7 +209,7 @@ impl Writer {
                 ))
             };
         }
-        let original = fs::read(&path).map_err(io)?;
+        let original = crate::library::read_nfo(&path)?;
         if hash(&original) != expected {
             return Err(
                 AppError::new("source-conflict", "NFO changed after preview").at(path.display()),
@@ -259,7 +265,7 @@ impl Writer {
             .map_err(io)?;
         backup.write_all(&original).map_err(io)?;
         backup.sync_all().map_err(io)?;
-        if hash(&fs::read(dir.join("original.nfo")).map_err(io)?) != expected {
+        if hash(&crate::library::read_nfo(&dir.join("original.nfo"))?) != expected {
             return Err(AppError::new("backup-invalid", "Backup readback mismatch"));
         }
         hook(Phase::BackupSynced)?;
@@ -298,7 +304,7 @@ impl Writer {
         tmp.write_all(candidate).map_err(io)?;
         tmp.as_file().sync_all().map_err(io)?;
         hook(Phase::BeforeReplace)?;
-        if self.authorize(&path)? != path || hash(&fs::read(&path).map_err(io)?) != expected {
+        if self.authorize(&path)? != path || hash(&crate::library::read_nfo(&path)?) != expected {
             return Err(
                 AppError::new("source-conflict", "NFO changed before replacement")
                     .at(path.display()),
@@ -332,7 +338,7 @@ impl Writer {
         tmp.persist(&path).map_err(|e| io(e.error))?;
         sync_directory(parent)?;
         hook(Phase::Replaced)?;
-        if hash(&fs::read(&path).map_err(io)?) != receipt.after {
+        if hash(&crate::library::read_nfo(&path)?) != receipt.after {
             return Err(
                 AppError::new("postcondition-conflict", "File changed after replacement")
                     .at(path.display()),
@@ -350,7 +356,8 @@ impl Writer {
                 "Original write is not committed",
             ));
         }
-        let original = fs::read(self.operation(original_id)?.join("original.nfo")).map_err(io)?;
+        let original =
+            crate::library::read_nfo(&self.operation(original_id)?.join("original.nfo"))?;
         if hash(&original) != receipt.before {
             return Err(AppError::new("backup-invalid", "Backup hash mismatch"));
         }
@@ -364,7 +371,8 @@ impl Writer {
                 "Original operation is not committed",
             ));
         }
-        let original = fs::read(self.operation(original_id)?.join("original.nfo")).map_err(io)?;
+        let original =
+            crate::library::read_nfo(&self.operation(original_id)?.join("original.nfo"))?;
         if hash(&original) != receipt.before {
             return Err(AppError::new(
                 "backup-invalid",

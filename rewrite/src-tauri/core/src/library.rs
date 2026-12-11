@@ -1,10 +1,9 @@
 use crate::{hash, AppError, LibraryRoot, MediaItem, Ownership, Result, Tag};
 use roxmltree::{Document, Node};
-use std::io::Read;
 use std::{collections::BTreeMap, path::Path};
 pub const MAX_NFO_BYTES: u64 = 32 * 1024 * 1024;
 // Bump whenever parsing/ownership semantics change, including validation builds.
-pub const PARSER_REVISION: u32 = 7;
+pub const PARSER_REVISION: u32 = 8;
 fn text(node: Node<'_, '_>) -> String {
     node.descendants()
         .filter(|n| n.is_text())
@@ -19,6 +18,68 @@ fn direct(root: Node<'_, '_>, name: &str) -> String {
         .map(text)
         .unwrap_or_default()
 }
+/// Older scrapers use imdbid, id, or a title URL. Other identifiers in a plot,
+/// tag or linked episode do not identify the NFO itself.
+pub(crate) fn imdb_identity(root: Node<'_, '_>, tech: Option<Node<'_, '_>>) -> Result<String> {
+    static ID: std::sync::LazyLock<regex::Regex> =
+        std::sync::LazyLock::new(|| regex::Regex::new(r"(?i)^tt[0-9]{5,12}$").unwrap());
+    fn title_url(value: &str) -> Option<String> {
+        let url = url::Url::parse(value).ok()?;
+        if !matches!(url.scheme(), "https" | "http")
+            || !matches!(
+                url.host_str(),
+                Some("imdb.com" | "www.imdb.com" | "m.imdb.com")
+            )
+        {
+            return None;
+        }
+        let mut path = url.path_segments()?;
+        match (path.next(), path.next()) {
+            (Some("title"), Some(id)) if ID.is_match(id) => Some(id.to_ascii_lowercase()),
+            _ => None,
+        }
+    }
+    let mut ids = std::collections::BTreeSet::new();
+    let mut links = std::collections::BTreeSet::new();
+    for node in root.children() {
+        let name = node.tag_name().name().to_ascii_lowercase();
+        let is_id = matches!(name.as_str(), "imdbid" | "id")
+            || name == "uniqueid"
+                && node
+                    .attribute("type")
+                    .is_some_and(|t| t.eq_ignore_ascii_case("imdb"));
+        if is_id || node.is_text() || matches!(name.as_str(), "url" | "imdburl") {
+            let value = node.text().unwrap_or("").trim();
+            if is_id && ID.is_match(value) {
+                ids.insert(value.to_ascii_lowercase());
+            } else if let Some(id) = title_url(value) {
+                links.insert(id);
+            }
+        }
+    }
+    if let Some(id) = tech
+        .and_then(|t| t.attribute("imdbid"))
+        .map(str::trim)
+        .filter(|id| !id.is_empty())
+    {
+        if !ID.is_match(id) {
+            return Err(AppError::new(
+                "imdb-title-mismatch",
+                "Existing Technical Specs has an invalid IMDb title ID",
+            ));
+        }
+        ids.insert(id.to_ascii_lowercase());
+    }
+    let effective = if ids.is_empty() { links } else { ids };
+    if effective.len() > 1 {
+        return Err(AppError::new(
+            "imdb-title-mismatch",
+            "NFO contains conflicting IMDb title IDs",
+        ));
+    }
+    Ok(effective.into_iter().next().unwrap_or_default())
+}
+
 pub fn canonical_tag(value: &str) -> String {
     let text = value.split_whitespace().collect::<Vec<_>>().join(" ");
     let text = crate::ownership_key(&text);
@@ -102,27 +163,9 @@ pub fn parse(root: &LibraryRoot, path: &Path, raw: &[u8]) -> Result<MediaItem> {
             && n.attribute("source")
                 .is_some_and(|s| s.trim().eq_ignore_ascii_case("IMDb"))
     });
-    item.imdb = tech
-        .and_then(|n| n.attribute("imdbid"))
-        .unwrap_or("")
-        .trim()
-        .into();
-    if item.imdb.is_empty() {
-        item.imdb = xml
-            .children()
-            .find(|n| {
-                n.has_tag_name("uniqueid")
-                    && n.attribute("type")
-                        .is_some_and(|s| s.eq_ignore_ascii_case("imdb"))
-            })
-            .map(text)
-            .unwrap_or_default();
-    }
-    if !regex::Regex::new(r"^tt\d{5,12}$")
-        .expect("constant regex")
-        .is_match(&item.imdb)
-    {
-        item.imdb.clear();
+    match imdb_identity(xml, tech) {
+        Ok(id) => item.imdb = id,
+        Err(error) => item.error = Some(error.at(path.display())),
     }
     let mut owners = vec![];
     if let Some(tech) = tech {
@@ -158,7 +201,7 @@ pub fn parse(root: &LibraryRoot, path: &Path, raw: &[u8]) -> Result<MediaItem> {
                 .is_some_and(|v| v.trim().eq_ignore_ascii_case("manual"))
             {
                 "manual"
-            } else if status == "empty" {
+            } else if matches!(status.as_str(), "empty" | "no-tech") {
                 "empty"
             } else {
                 "ready"
@@ -249,19 +292,17 @@ pub fn read(root: &LibraryRoot, path: &Path) -> Result<MediaItem> {
 }
 pub fn read_bytes(root: &LibraryRoot, path: &Path) -> Result<(std::path::PathBuf, Vec<u8>)> {
     let real = crate::paths::within(Path::new(&root.path), path)?;
-    let meta =
-        std::fs::metadata(&real).map_err(|e| AppError::new("read-failed", e).at(path.display()))?;
-    if meta.len() > MAX_NFO_BYTES {
-        return Err(
-            AppError::new("nfo-too-large", "NFO exceeds 32 MiB read limit").at(path.display()),
-        );
-    }
-    let mut raw = Vec::new();
-    std::fs::File::open(&real)
-        .and_then(|f| f.take(MAX_NFO_BYTES + 1).read_to_end(&mut raw))
-        .map_err(|e| AppError::new("read-failed", e).at(path.display()))?;
-    if raw.len() as u64 > MAX_NFO_BYTES {
-        return Err(AppError::new("nfo-too-large", "NFO grew beyond read limit").at(path.display()));
-    }
+    let raw = read_nfo(&real)?;
     Ok((real, raw))
+}
+
+pub(crate) fn read_nfo(path: &Path) -> Result<Vec<u8>> {
+    crate::paths::read_limited(path, MAX_NFO_BYTES).map_err(|error| {
+        if error.kind() == std::io::ErrorKind::FileTooLarge {
+            AppError::new("nfo-too-large", "NFO exceeds 32 MiB read limit")
+        } else {
+            AppError::new("read-failed", error)
+        }
+        .at(path.display())
+    })
 }

@@ -64,6 +64,14 @@ def collect(target, target_dir, output):
         assert app.is_dir(), 'Retain the app bundle with --bundles app,dmg for both OTA companion archives'
         assert not any(p.is_symlink() for p in app.rglob('*')), 'Updater bundle rejects ambiguous links'
         assert (app / 'Contents/MacOS/IMDbTechManagerLauncher').is_file(), 'Preserve v4 updater launcher check'
+        bundled_info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
+        baseline_info = plistlib.loads((ROOT / 'packaging/Info.plist').read_bytes())
+        for key, message in baseline_info.items():
+            if key.endswith('UsageDescription'):
+                assert bundled_info.get(key) == message, f'Missing or changed macOS permission message: {key}'
+        for strings in (ROOT / 'packaging').glob('*.lproj/InfoPlist.strings'):
+            bundled_strings = app / 'Contents/Resources' / strings.parent.name / strings.name
+            assert bundled_strings.read_bytes() == strings.read_bytes(), f'Missing or changed permission translation: {strings.parent.name}'
         base = f'ITM-v{version}-MacOS-AArch64-APP'
         archive = output / (base + '.zip')
         assert not archive.exists()

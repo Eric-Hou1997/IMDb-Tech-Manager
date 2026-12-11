@@ -426,7 +426,7 @@ fn raw_corruption_expiry_challenge_and_unsupported_pages_never_become_specs() {
     ] {
         let (_tmp, store, item, legacy) = setup();
         let page = match kind {
-            "waf" => format!("{} AwsWafIntegration", html()),
+            "waf" => "<html><div id='challenge-container'>AwsWafIntegration</div></html>".into(),
             "unknown" => "<html>Changed structure</html>".into(),
             "oversized" => "x".repeat(8 * 1024 * 1024 + 1),
             _ => html(),
@@ -583,7 +583,7 @@ fn old_parser_revision_does_not_block_valid_legacy_cache_and_is_in_conflict_snap
         .prepare_migration("refresh-parser", &legacy, "itm-engine")
         .unwrap();
     assert_eq!(p.cache_entries[0].state, "source");
-    db.execute("UPDATE imdb_cache SET parser_version=2", [])
+    db.execute("UPDATE imdb_cache SET parser_version=?1", [PARSER_VERSION])
         .unwrap();
     assert_eq!(
         store

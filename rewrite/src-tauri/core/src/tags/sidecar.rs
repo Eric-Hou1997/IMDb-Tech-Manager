@@ -18,27 +18,8 @@ pub fn mirror_match(directory: &Path, path: &Path, raw: &[u8]) -> Result<Option<
         return Ok(None);
     }
     let target = crate::paths::checked(&target)?;
-    let metadata = fs::metadata(&target).map_err(|e| AppError::new("ownership-mirror", e))?;
-    if metadata.len() > crate::library::MAX_NFO_BYTES {
-        return Err(AppError::new(
-            "ownership-mirror",
-            "Ownership mirror exceeds read limit",
-        ));
-    }
-    use std::io::Read;
-    let mut bytes = Vec::new();
-    fs::File::open(&target)
-        .and_then(|f| {
-            f.take(crate::library::MAX_NFO_BYTES + 1)
-                .read_to_end(&mut bytes)
-        })
-        .map_err(|e| AppError::new("ownership-mirror", e))?;
-    if bytes.len() as u64 > crate::library::MAX_NFO_BYTES {
-        return Err(AppError::new(
-            "ownership-mirror",
-            "Ownership mirror grew beyond read limit",
-        ));
-    }
+    let bytes = crate::paths::read_limited(&target, crate::library::MAX_NFO_BYTES)
+        .map_err(|e| AppError::new("ownership-mirror", e).at(target.display()))?;
     let actual: Value = serde_json::from_slice(&bytes)?;
     if actual.is_null() || actual.as_object().is_some_and(|o| o.is_empty()) {
         return Ok(None);
@@ -119,7 +100,7 @@ fn record(raw: &[u8], path: &Path) -> Result<Option<Value>> {
 pub fn mirror(directory: &Path, path: &Path, expected: &str) -> Result<()> {
     let io = |e| AppError::new("ownership-mirror", e);
     let path = crate::paths::checked(path)?;
-    let raw = fs::read(&path).map_err(io)?;
+    let raw = crate::library::read_nfo(&path)?;
     if crate::hash(&raw) != expected {
         return Err(
             AppError::new("source-conflict", "NFO changed before ownership mirroring")
@@ -140,7 +121,7 @@ pub fn mirror(directory: &Path, path: &Path, expected: &str) -> Result<()> {
         let mut tmp = tempfile::NamedTempFile::new_in(&directory).map_err(io)?;
         tmp.write_all(&serde_json::to_vec(&value)?).map_err(io)?;
         tmp.as_file().sync_all().map_err(io)?;
-        if crate::hash(&fs::read(&path).map_err(io)?) != expected {
+        if crate::hash(&crate::library::read_nfo(&path)?) != expected {
             return Err(
                 AppError::new("source-conflict", "NFO changed during ownership mirroring")
                     .at(path.display()),

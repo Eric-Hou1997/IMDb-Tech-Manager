@@ -44,7 +44,12 @@
       "../../NOTICE": "NOTICE"
     },
     "macOS": {
-      "minimumSystemVersion": "12.0"
+      "minimumSystemVersion": "12.0",
+      "files": {
+        "Resources/en.lproj/InfoPlist.strings": "../../packaging/en.lproj/InfoPlist.strings",
+        "Resources/zh-Hans.lproj/InfoPlist.strings": "../../packaging/zh-Hans.lproj/InfoPlist.strings",
+        "Resources/zh-Hant.lproj/InfoPlist.strings": "../../packaging/zh-Hant.lproj/InfoPlist.strings"
+      }
     },
     "windows": {
       "nsis": {

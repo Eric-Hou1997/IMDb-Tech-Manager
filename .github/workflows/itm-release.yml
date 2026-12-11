@@ -7,6 +7,10 @@ on:
         type: choice
         default: all
         options: [all, windows, macos]
+      checks_only:
+        description: Run native source contracts and frontend build without preparing packages
+        type: boolean
+        default: false
 permissions:
   contents: read
 env:
@@ -62,7 +66,12 @@ jobs:
         run: |
           npm ci
           node --experimental-strip-types --test tests/*.test.ts
+      - name: Verify production frontend
+        if: inputs.checks_only
+        working-directory: rewrite
+        run: npm run build
       - name: Build production packages
+        if: ${{ !inputs.checks_only }}
         working-directory: rewrite
         env:
           ITM_RELEASE_BUILD: '1'
@@ -71,10 +80,12 @@ jobs:
           if [ '${{ runner.os }}' = 'macOS' ]; then configs+=(--config src-tauri/tauri.release.macos.conf.json); fi
           npm run tauri build -- "${configs[@]}" --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} -- --locked
       - name: Check packaged architecture, legal bytes and collect canonical names
+        if: ${{ !inputs.checks_only }}
         env:
           ITM_RELEASE_BUILD: '1'
         run: python rewrite/tools/release.py --target ${{ matrix.target }} --target-dir rewrite/src-tauri/target --output build/v5-packages
       - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.checks_only }}
         with:
           name: ITM-v5-${{ matrix.target }}
           path: build/v5-packages/

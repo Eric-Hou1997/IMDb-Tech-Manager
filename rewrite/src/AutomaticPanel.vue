@@ -2,9 +2,11 @@
 import {reactive,onMounted,onUnmounted,watch} from 'vue';
 import {invoke} from '@tauri-apps/api/core';
 import {AutomaticSettingsModel} from './automatic-settings';
+import type {AutomaticStatus} from './contracts';
 const model=reactive(new AutomaticSettingsModel(invoke));
-const emit=defineEmits<{dirty:[boolean];busy:[boolean]}>();
+const emit=defineEmits<{dirty:[boolean];busy:[boolean];status:[AutomaticStatus]}>();
 watch(()=>model.dirty,value=>emit('dirty',value));watch(()=>model.busy,value=>emit('busy',value));
+watch(()=>model.status,value=>{if(value)emit('status',value);});
 let timer:ReturnType<typeof setInterval>|undefined;
 onMounted(async()=>{await model.refresh(true);if(model.alive)timer=setInterval(()=>void model.refresh(),2000);});
 onUnmounted(()=>{model.dispose();if(timer)clearInterval(timer);emit('busy',false);emit('dirty',false);});

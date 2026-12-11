@@ -15,6 +15,10 @@ fn credentials(app: &tauri::AppHandle) -> AiCredentials {
     AiCredentials::new(app.config().identifier.clone())
 }
 #[tauri::command]
+pub fn ai_enabled(state: tauri::State<'_, Desktop>) -> Result<bool> {
+    Ok(state.store.ai_settings()?.enabled)
+}
+#[tauri::command]
 pub async fn ai_settings(app: tauri::AppHandle) -> Result<ai::job::Profile> {
     tauri::async_runtime::spawn_blocking(move || {
         app.state::<Desktop>().store.ai_profile(&credentials(&app))
