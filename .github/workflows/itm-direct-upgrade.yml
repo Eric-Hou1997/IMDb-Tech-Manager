@@ -11,11 +11,16 @@ on:
         type: boolean
         default: false
         description: Check the old UI before publication
+      mac_runner:
+        type: choice
+        default: macos-15
+        options: [macos-15, macos-26]
+        description: Apple Silicon test host
 permissions:
   contents: read
 jobs:
   direct-upgrade:
-    runs-on: macos-15
+    runs-on: ${{ inputs.mac_runner || 'macos-15' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
