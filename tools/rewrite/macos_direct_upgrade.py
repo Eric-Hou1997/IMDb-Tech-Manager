@@ -41,7 +41,7 @@ def request_update(endpoint, token, payload=None):
         raise RuntimeError(f"Update API HTTP {error.code}: {error.read(1024).decode()}") from None
 
 
-def upgrade(app):
+def upgrade(app, registration):
     core = app / "Contents/MacOS/IMDbTechManagerCore"
     # The replacement helper waits for the host of the old core to exit.
     # Give it a dedicated parent with the same lifetime as the v4 window.
@@ -62,9 +62,16 @@ def upgrade(app):
             assert status["current_version"] == "v4.1.0" and status["available"]
             assert status["latest_version"] == "v" + VERSION and status["source"] in ("github-api", "github-release-page"), status["latest_version"]
             print(f'Original v4.1.0 selected {status["latest_version"]} via {status["source"]}', flush=True)
+            # v4 creates the real App login item on startup and retires the obsolete
+            # background Agent item itself. Capture the exact surviving registration.
+            legacy_bytes = registration.read_bytes()
+            item = plistlib.loads(legacy_bytes)
+            assert item["Label"] == "com.local.imdb-tech-manager.app"
+            assert item["ProgramArguments"] == ["/usr/bin/open", "-gj", str(app), "--args", "--login-startup"]
             assert request_update(endpoint, token, {"update_id": status["update_id"]})["ok"] is True
             assert host.wait(timeout=60) == 0
             print("Original updater downloaded, verified and staged its selected release", flush=True)
+            return legacy_bytes
         finally:
             if host.poll() is None:
                 host.terminate()
@@ -75,9 +82,11 @@ def run(work, candidate):
     manager = support / "IMDb Tech Manager"
     engine = support / "tmm-imdb-tech"
     state = support / IDENTIFIER
-    label = "com.local.imdb-tech-manager"
+    label = "com.local.imdb-tech-manager" if candidate else "com.local.imdb-tech-manager.app"
     registration = Path.home() / "Library/LaunchAgents" / (label + ".plist")
-    if any(path.exists() for path in [manager, engine, state, registration]):
+    registrations = [registration.parent / (name + ".plist") for name in
+                     ("com.local.imdb-tech-manager", "com.local.imdb-tech-manager.app", IDENTIFIER)]
+    if any(path.exists() for path in [manager, engine, state, *registrations]):
         raise RuntimeError("The runner already has ITM data")
     app = work / "IMDb Tech Manager.app"
     archive = candidate
@@ -96,12 +105,16 @@ def run(work, candidate):
     nfo.write_bytes(b"\xef\xbb\xbf<movie><title>Upgrade sample</title></movie>\r\n")
     manager.mkdir()
     engine.mkdir()
-    (manager / "settings.json").write_text(json.dumps({"language": "en-US", "auto_mode_on_app_start": False, "auto_mode_on_app_start_configured": True}))
+    settings = {"language": "en-US", "auto_mode_on_app_start": False, "auto_mode_on_app_start_configured": True}
+    if not candidate:
+        settings.update(app_auto_start=True, app_auto_start_configured=True)
+    (manager / "settings.json").write_text(json.dumps(settings))
     (engine / "config.json").write_text(json.dumps({"library_roots": {"movies": [str(media)], "tv": []}, "roots": [str(media)], "ai": {"enabled": False}}))
     original_nfo = digest(nfo)
     registration.parent.mkdir(exist_ok=True)
     legacy_bytes = plistlib.dumps({"Label": label, "ProgramArguments": [str(app / "Contents/MacOS/IMDbTechManagerCore"), "--agent"]})
-    registration.write_bytes(legacy_bytes)
+    if candidate:
+        registration.write_bytes(legacy_bytes)
     report = work / "events.jsonl"
     variables = {"REWRITE_PROBE_REPORT": str(report), "REWRITE_PROBE_AUTOCLOSE": "1"}
     for name, value in variables.items():
@@ -110,7 +123,7 @@ def run(work, candidate):
         if candidate:
             subprocess.run(["/usr/bin/open", "-n", str(app)], check=True)
         else:
-            upgrade(app)
+            legacy_bytes = upgrade(app, registration)
         events = []
         for _ in range(120):
             if report.exists():
@@ -129,6 +142,8 @@ def run(work, candidate):
         assert any(root["path"] == str(media) for root in config["roots"])
         assert config["locale"] == "en-US" and digest(nfo) == original_nfo
         if not candidate:
+            new_item = plistlib.loads((registration.parent / (IDENTIFIER + ".plist")).read_bytes())
+            assert new_item["Label"] == IDENTIFIER and new_item["ProgramArguments"] == [str(app / launcher), "--background"]
             backup, = (manager / "updates").glob("previous-*.app")
             assert bundle_version(backup) == "4.1.0" and digest(backup / launcher) == original_launcher
             print("Replacement retained the v4.1.0 bundle and automatically opened the upgraded application")
