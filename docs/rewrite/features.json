@@ -1657,7 +1657,7 @@
   "current_delivery": {
     "product": "ITM",
     "original_flow": "original catalog, Inspector edits, task-center logs/recovery, owned preview adoption and original ZIP languages; dynamic AI Inspector/failure queue and original AI/root settings; original two-directory startup settings and server-saved layout compatibility; original first-run confirmation and read-only TMM candidates; original stripped-manifest Sidecar recovery through inspection, preview, approved transactions and undo; original App login preference and verified old login handoff; frozen task language, per-item status and actionable error presentation with compatible r1 and v5 r2 ZIP descriptors; confirmed roots-save read-only indexing after the startup timeout",
-    "status": "published-v5.0.0-maintenance-source-verified",
+    "status": "published-v5.0.1-macos-direct-upgrade-verified",
     "sources": [
       "rewrite/src/LibraryPanel.vue",
       "rewrite/src/CatalogList.vue",
@@ -1778,27 +1778,26 @@
     "pending": [
       "Real AI provider flow awaits provider configuration.",
       "Native UI pixel parity and full installed desktop flows remain open. Isolated macOS native fetch/write/undo is recorded in the IMDb ledger.",
-      "Physical Windows/Linux runtime and minimum macOS version remain unverified.",
-      "The fixes require a new version for distribution to installed systems."
+      "Physical Windows/Linux runtime and minimum macOS version remain unverified."
     ],
-    "release_authorization": "Maintainer explicitly authorized GitHub cloud validation, packaging, cleanup, synchronization, final v5.0.0 tag and publication; no sub-agents.",
+    "release_authorization": "The maintainer authorized merging the fixes, publishing ITM v5.0.1 on GitHub and verifying the direct v4.1.0 macOS update.",
     "build_runs": {
-      "linux": "https://github.com/Eric-Hou1997/IMDb-Tech-Manager/actions/runs/37176943138",
-      "windows": "https://github.com/Eric-Hou1997/IMDb-Tech-Manager/actions/runs/37177576237",
-      "macos": "https://github.com/Eric-Hou1997/IMDb-Tech-Manager/actions/runs/37177707137"
+      "five_native_targets": "https://github.com/Eric-Hou1997/IMDb-Tech-Manager/actions/runs/48816420075",
+      "macos_published_direct_upgrade": "https://github.com/Eric-Hou1997/IMDb-Tech-Manager/actions/runs/48826566587"
     },
     "package_content_acceptance": "9/9 primary packages: main executable architecture and exact packaged LICENSE/NOTICE verified on native CI targets. This does not certify installed operation.",
-    "ota_verification": "Existing Ed25519 private key matches unchanged embedded public key; legacy Mac ZIP raw signature verified; five actual v5 artifacts pass the embedded Minisign verifier and reject tampering.",
+    "ota_verification": "The original macOS v4.1.0 updater selected, downloaded and verified the v5.0.1 ZIP. Its own helper backed up v4.1.0, replaced the bundle and reopened v5.0.1. The five v5 target signatures verified with the embedded key and rejected modified files.",
     "release_assets": {
-      "version": "v5.0.0",
+      "version": "v5.0.1",
+      "commit": "8473e28bdc43b8d155a04cbf9be2e5bf79c7f9b1",
       "primary_packages": 9,
       "external_language_zips": 5,
       "assets_with_companions_and_evidence": 34,
-      "release_url": "https://github.com/Eric-Hou1997/IMDb-Tech-Manager/releases/tag/v5.0.0",
-      "published_at": "2026-10-04T05:25:02Z",
-      "github_release_id": 402852011,
-      "github_api_readback": "34/34 exact names, uploaded state, sizes and SHA-256; latest stable v5.0.0; old tags unchanged",
-      "public_downloads": "Five r2 language ZIPs, ITM-update.json and legacy OTA signature downloaded without authentication and match exact source/local digests"
+      "release_url": "https://github.com/Eric-Hou1997/IMDb-Tech-Manager/releases/tag/v5.0.1",
+      "published_at": "2026-12-11T16:22:16Z",
+      "github_release_id": 478484526,
+      "github_api_readback": "Latest stable. All 34 unique names, sizes and SHA-256 digests verified. All previous v5.0.0 assets retain their IDs and digests.",
+      "public_downloads": "Original v4.1.0 verified the selected release ZIP over GitHub. All six signatures, five language assets and the v5 latest-update catalog matched the local digests on public download."
     },
     "cleanup": "16.29 GiB repository target cache removed with source hashes preserved; final Python bytecode cleanup preserved 410 sources; 2.32 GiB temporary CI/verifier copies removed after publication. Final 34 assets, old build evidence, baseline source/data/keys/tests retained.",
     "post_release_validation": {
@@ -1824,7 +1823,7 @@
       "publication": "Published v5.0.0 tag/commit and artifacts unchanged; local work only."
     },
     "imdb_fetch_fix_2026_12_11": {
-      "status": "source-pushed-native-imdb-and-five-target-source-checks-passed",
+      "status": "published-v5.0.1-native-imdb-and-direct-upgrade-verified",
       "request": "Fix reported legacy v4.1.0 IMDb fetch failures and cover the same improvements in v5.",
       "v4_scope": "Isolated v4.1.0 maintenance worktree; current macos baseline untouched.",
       "v4_branch": "codex/fix-v410-imdb-fetch",
@@ -1836,7 +1835,7 @@
         "macos/tests/imdb_fetch_readiness_contract.py (in legacy fix worktree)",
         "rewrite/src-tauri/core/tests/source_specs.rs::metadata_shell_is_not_ready_and_valid_waf_integrated_payload_is_ready"
       ],
-      "publication": "Maintenance source submitted in PR #2. The existing v4.1.0 and v5.0.0 release packages are unchanged.",
+      "publication": "PR #2 merged into main. ITM v5.0.1 includes these fixes. The v4.1.0 and v5.0.0 releases are preserved.",
       "v4_commit": "4a8b72a91da5895d3808e2080e44f5de9f841d5e",
       "v5_commit": "c70706c50b7fe43f68eb58ca4102cebd197aac3f"
     }

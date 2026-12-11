@@ -470,6 +470,30 @@
         "build (ubuntu-22.04, x86_64-unknown-linux-gnu, appimage,deb,rpm)"
       ],
       "result": "success"
+    },
+    "published_direct_upgrade": {
+      "from": "v4.1.0",
+      "to": "v5.0.1",
+      "release": "https://github.com/Eric-Hou1997/IMDb-Tech-Manager/releases/tag/v5.0.1",
+      "release_commit": "8473e28bdc43b8d155a04cbf9be2e5bf79c7f9b1",
+      "package_build": "https://github.com/Eric-Hou1997/IMDb-Tech-Manager/actions/runs/48816420075",
+      "harness_commit": "de2b07c1f518ba518c582235f1c660984a9271e6",
+      "direct_upgrade_run": "https://github.com/Eric-Hou1997/IMDb-Tech-Manager/actions/runs/48826566587",
+      "legacy_archive": "ITM-v5.0.1-MacOS-AArch64-APP.zip",
+      "legacy_archive_sha256": "893d4ec3367f8bed4553a67328d7dbadf0ef6fb56b858525fff99e742c8e04fc",
+      "observed": [
+        "Stock published v4.1.0 macOS ARM64 core used its normal update check and confirmed installation endpoints.",
+        "GitHub latest selected v5.0.1. The embedded Ed25519 verifier accepted the public ZIP.",
+        "The original helper retained the v4.1.0 application and opened the new v5.0.1 bundle.",
+        "The upgraded native WebView mounted and completed IPC. The original v4 app login registration was archived byte-for-byte and its enabled setting was preserved in the v5 login item.",
+        "The isolated library root and language migrated, the sample NFO retained its original bytes, and the application exited cleanly."
+      ],
+      "user_installation": "Only a disposable Apple Silicon macOS account and an isolated local download were used.",
+      "discovery": {
+        "local_mac": "The original update coordinator recovered from the anonymous API rate limit via the official latest-release page, then verified the published ZIP.",
+        "ephemeral_mac": "The original published v4.1.0 selected v5.0.1 via the GitHub API."
+      },
+      "harness_correction": "The first online check reached v5 frontend IPC, then incorrectly expected v4 to preserve its obsolete background Agent registration. The corrected check records the App login registration actually produced by v4 and verifies its byte-for-byte archive and v5 successor."
     }
   }
 }
