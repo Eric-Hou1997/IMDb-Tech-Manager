@@ -151,7 +151,12 @@ pub fn within(root: &Path, path: &Path) -> Result<PathBuf> {
 #[cfg(all(test, target_os = "macos"))]
 mod sync_tests {
     use super::sync_macos;
-    use std::{fs::File, io, os::fd::OwnedFd, os::unix::net::UnixStream};
+    use std::{
+        fs::File,
+        io,
+        os::fd::{AsRawFd, OwnedFd},
+        os::unix::net::UnixStream,
+    };
 
     #[test]
     fn unsupported_full_sync_uses_standard_sync_and_propagates_errors() {
@@ -169,7 +174,11 @@ mod sync_tests {
         // A socket cannot be fsynced. The fallback must return its real error.
         let (socket, _peer) = UnixStream::pair().unwrap();
         let fd = File::from(OwnedFd::from(socket));
+        // Darwin releases differ on which errno a socket returns from fsync.
+        // SAFETY: fd is still owned here.
+        assert_eq!(unsafe { libc::fsync(fd.as_raw_fd()) }, -1);
+        let expected = io::Error::last_os_error();
         let error = sync_macos(&fd, Err(io::Error::from_raw_os_error(libc::ENOTSUP))).unwrap_err();
-        assert_eq!(error.raw_os_error(), Some(libc::EINVAL));
+        assert_eq!(error.raw_os_error(), expected.raw_os_error());
     }
 }
