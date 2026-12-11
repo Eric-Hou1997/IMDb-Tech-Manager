@@ -1978,12 +1978,13 @@ def _run_chrome_dump(url, *, compatibility=False):
 def _looks_like_full_imdb_dom(src):
     if not src:
         return False
-    # A real IMDb technical page from the user's diagnostic was >1 MB raw
-    # HTML and included Next.js structured data. Tiny ~100 byte shell pages
-    # must never suppress the compatibility retry.
-    if '__NEXT_DATA__' in src and ('technicalSpecifications' in src or 'Technical specifications' in src):
-        return True
-    return len(src) >= 20000 and ('imdb' in src.lower())
+    # The initial metadata-only document can already exceed 20 KB. Readiness
+    # requires a technical payload, or actual values in the HTML fallback.
+    try:
+        _, structured = parse_next_data_specs(src)
+        return structured or useful(parse_specs(html_lines(src)))
+    except (TypeError, ValueError, AttributeError):
+        return False
 
 
 def fetch_chrome(url):
@@ -2115,7 +2116,15 @@ def is_waf_challenge(src):
     if not src:
         return False
     low = src.lower()
-    return any(marker.lower() in low for marker in WAF_MARKERS)
+    if not any(marker.lower() in low for marker in WAF_MARKERS):
+        return False
+    # Successful IMDb pages also include the WAF integration script. Keep
+    # rejecting challenge/invalid bodies, but accept a parsed technical title.
+    try:
+        _, structured = parse_next_data_specs(src)
+        return not structured
+    except (TypeError, ValueError, AttributeError):
+        return True
 
 
 def _find_title_payload(value):
@@ -2204,6 +2213,9 @@ def parse_next_data_specs(src):
 
     title = _find_title_payload(data)
     if not title:
+        return empty, False
+    if any(title.get(key) is not None and not isinstance(title[key], dict)
+           for key in ("runtimes", "technicalSpecifications")):
         return empty, False
 
     result = {k: [] for k in SECTIONS}

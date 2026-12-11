@@ -55,14 +55,39 @@
     });
 }
 
+- (BOOL)hasTechnicalTitle:(id)value {
+    if ([value isKindOfClass:NSDictionary.class]) {
+        id runtime = value[@"runtimes"], tech = value[@"technicalSpecifications"];
+        if (runtime && tech &&
+            ([runtime isKindOfClass:NSDictionary.class] || runtime == NSNull.null) &&
+            ([tech isKindOfClass:NSDictionary.class] || tech == NSNull.null)) return YES;
+        for (id child in [value allValues]) {
+            if ([self hasTechnicalTitle:child]) return YES;
+        }
+    } else if ([value isKindOfClass:NSArray.class]) {
+        for (id child in value) {
+            if ([self hasTechnicalTitle:child]) return YES;
+        }
+    }
+    return NO;
+}
+
 - (BOOL)isFullIMDbDOM:(NSString *)html {
-    if (html.length == 0) return NO;
-    if ([html containsString:@"__NEXT_DATA__"] &&
-        ([html containsString:@"technicalSpecifications"] || [html containsString:@"Technical specifications"])) return YES;
-    return html.length >= 20000 && [[html lowercaseString] containsString:@"imdb"];
+    // A large metadata shell is not a loaded technical page. Require the
+    // structured title that the Python engine can actually parse.
+    NSRegularExpression *script = [NSRegularExpression regularExpressionWithPattern:
+        @"<script\\b[^>]*\\bid\\s*=\\s*['\"]__NEXT_DATA__['\"][^>]*>(.*?)</script\\s*>"
+        options:NSRegularExpressionCaseInsensitive | NSRegularExpressionDotMatchesLineSeparators error:NULL];
+    NSTextCheckingResult *match = [script firstMatchInString:html options:0 range:NSMakeRange(0, html.length)];
+    if (!match) return NO;
+    NSData *data = [[html substringWithRange:[match rangeAtIndex:1]] dataUsingEncoding:NSUTF8StringEncoding];
+    id payload = [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL];
+    return [self hasTechnicalTitle:payload];
 }
 
 - (BOOL)isChallenge:(NSString *)html {
+    // Valid technical pages load these same integration scripts.
+    if ([self isFullIMDbDOM:html]) return NO;
     NSString *lower = html.lowercaseString;
     for (NSString *marker in @[@"awswafcookiedomainlist", @"awswafintegration", @"challenge-container",
                                @"verify that you're not a robot", @"token.awswaf.com"]) {
@@ -73,7 +98,7 @@
 
 - (void)captureDOM {
     if (self.finished) return;
-    [self.webView evaluateJavaScript:@"document.documentElement ? document.documentElement.outerHTML : ''"
+    [self.webView evaluateJavaScript:@"document.readyState === 'loading' ? '' : (document.documentElement ? document.documentElement.outerHTML : '')"
                   completionHandler:^(id value, NSError *error) {
         if (self.finished) return;
         NSString *html = [value isKindOfClass:NSString.class] ? value : @"";

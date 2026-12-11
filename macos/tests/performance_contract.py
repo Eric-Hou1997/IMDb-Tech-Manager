@@ -11,6 +11,7 @@ Covers the sol-doc acceptance rules:
 - raw IMDb cache serves without network
 """
 import importlib.util
+import datetime as dt
 import os
 import pathlib
 import shutil
@@ -132,7 +133,7 @@ with tempfile.TemporaryDirectory() as td:
     import gzip
     meta, body = eng._raw_cache_files("tt0000009")
     body.write_bytes(gzip.compress(b"<html>ok</html>"))
-    eng.save_json(meta, {"url": "https://x", "fetched_at": "2026-08-21T00:00:00+00:00"})
+    eng.save_json(meta, {"url": "https://x", "fetched_at": dt.datetime.now(dt.timezone.utc).isoformat()})
     eng.extract_specs = lambda src: ({"Camera": ["Arri Alexa 65"]}, True, "mock")
     eng.fetch_direct = lambda *a, **k: (_ for _ in ()).throw(AssertionError("network fetched despite raw cache"))
     eng.fetch_chrome = lambda *a, **k: (_ for _ in ()).throw(AssertionError("browser fetched despite raw cache"))

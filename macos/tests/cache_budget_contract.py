@@ -4,6 +4,7 @@ import datetime as dt
 import fcntl
 import gzip
 import importlib.util
+import json
 import os
 import pathlib
 import tempfile
@@ -114,7 +115,10 @@ with tempfile.TemporaryDirectory(prefix="imdb-cache-budget-") as raw:
     assert eng._fetch_failure_status(["direct-http-429"], "") == "http-429"
     assert eng._fetch_failure_status(["direct-http-429"], "rate limited", "direct-http-429") == "http-429"
     assert eng._fetch_failure_status(["direct-timeout"], "") == "timeout"
-    valid_dom = "<html>IMDb __NEXT_DATA__ technicalSpecifications</html>"
+    valid_dom = '<script id="__NEXT_DATA__">%s</script>' % json.dumps({
+        "runtimes": {"edges": []},
+        "technicalSpecifications": {"cameras": {"items": [{"camera": "Camera", "attributes": []}]}},
+    })
     assert eng._fetch_failure_status(
         ["direct-waf-202", "webkit-dom:desktop"], valid_dom, "webkit-dom:desktop"
     ) == "parse-error"
