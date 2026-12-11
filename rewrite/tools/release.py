@@ -137,8 +137,9 @@ def verify(output):
     for descriptor in languages['languages'].values():
         path = output / descriptor['asset']
         assert hashlib.sha256(path.read_bytes()).hexdigest() == descriptor['sha256'], f'Language digest differs: {path}'
-    files = sorted(p for p in output.iterdir() if p.is_file() and p.name != 'ITM-v5.0.0-SHA256SUMS.txt')
-    (output / 'ITM-v5.0.0-SHA256SUMS.txt').write_text(''.join(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n' for p in files))
+    manifest = output / f"ITM-v{catalog['version']}-SHA256SUMS.txt"
+    files = sorted(p for p in output.iterdir() if p.is_file() and p != manifest)
+    manifest.write_text(''.join(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n' for p in files))
     print('Verified nine package files and five exact language assets; no runtime acceptance implied.')
 
 

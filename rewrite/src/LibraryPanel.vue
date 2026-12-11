@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {version as appVersion} from '../package.json';
 
 import { computed, provide, shallowRef, onMounted, onUnmounted, reactive, ref, watch, nextTick } from 'vue';
 import { invoke } from '@tauri-apps/api/core';
@@ -544,7 +545,7 @@ onUnmounted(()=>{observer?.disconnect();removeEventListener('resize',scheduleLay
  <div id="productWindow" ref="productWindow" class="app" :class="{'task-open':presentation.task_open}" :style="windowStyle">
   <header class="top">
    <img class="logo" :src="logo" alt="IMDb Tech Manager">
-   <div class="brand"><h1>IMDb Tech Manager <span class="muted" id="version">v5.0.0</span></h1><p>NFO检查·技术规格·标签管理·批量任务</p></div>
+   <div class="brand"><h1>IMDb Tech Manager <span class="muted" id="version">v{{appVersion}}</span></h1><p>NFO检查·技术规格·标签管理·批量任务</p></div>
    <div class="statusLine"><span id="libraryState" class="pill" :class="{ok:!loading&&!error,bad:!!error}">{{loading?'正在读取资料库…':error?'资料库读取失败':`NFO ${totals.movie+totals.tv} 个`}}</span><span id="agentState" class="pill optional" :class="{ok:automaticStatus?.enabled}">{{automaticStatus ? automaticStatus.enabled?'Tech Spec 自动获取：运行中':'Tech Spec 自动获取：已停止' : 'Tech Spec 自动获取：—'}}</span><span id="aiRuntimeState" class="pill optional" :class="{ok:aiEnabled&&!aiRuntime?.paused,bad:aiEnabled&&aiRuntime?.paused}">{{!aiEnabled?'AI Runtime：未配置':aiRuntime?.paused?`AI Runtime：${aiRuntime.reason_kind||'已暂停'}`:'AI Runtime：运行中'}}</span></div>
    <div class="topActions"><button id="refreshLibrary" class="btn" :disabled="busy||loading" @click="scan">刷新当前媒体库</button><button id="openSettings" class="btn" @click="settingsOpen=true">设置</button></div>
   </header>

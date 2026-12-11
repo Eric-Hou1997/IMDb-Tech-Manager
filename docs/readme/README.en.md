@@ -231,7 +231,7 @@ Future expansion may include:
 ITM and TCM remain relatively independent at the architectural level and communicate through standardized Technical Specifications and media metadata, leaving room for future expansion across platforms and media-library environments.
 
 
-v5.0.0 preserves v4.1.0 features, interface and operations; it changes only the stack and platform adaptation.
+v5.0.1 preserves v4.1.0 features, interface and operations; it changes only the stack and platform adaptation.
 
 ## 🧠 Design Principles
 
@@ -494,7 +494,7 @@ The repository currently includes:
 
 ### Current Release Targets
 
-v5.0.0 preserves v4.1.0 features, interface and operations; it changes only the stack and platform adaptation.
+v5.0.1 preserves v4.1.0 features, interface and operations; it changes only the stack and platform adaptation.
 
 This release has five targets and nine package formats, with no macOS Intel build:
 
@@ -514,23 +514,25 @@ v5 runs a Rust core and Tauri system WebView with a TypeScript + Vue 3/Vite fron
 
 ### Current Official Release
 
-**IMDb Tech Manager v5.0.0**
+**IMDb Tech Manager v5.0.1**
 
-v5.0.0 release files use these exact names:
+v5.0.1 fixes fetch failures on partially loaded IMDb technical pages, restores recognition of legacy NFO title IDs and takes over the original macOS login item. On Apple Silicon Macs, check for updates in v4.1.0 Settings to upgrade directly to v5.0.1.
+
+v5.0.1 release files use these exact names:
 
 ```text
-ITM-v5.0.0-MacOS-AArch64.dmg
-ITM-v5.0.0-Windows-x64-Setup.exe
-ITM-v5.0.0-Windows-AArch64-Setup.exe
-ITM-v5.0.0-Linux-x64.AppImage
-ITM-v5.0.0-Linux-x64.deb
-ITM-v5.0.0-Linux-x64.rpm
-ITM-v5.0.0-Linux-AArch64.AppImage
-ITM-v5.0.0-Linux-AArch64.deb
-ITM-v5.0.0-Linux-AArch64.rpm
+ITM-v5.0.1-MacOS-AArch64.dmg
+ITM-v5.0.1-Windows-x64-Setup.exe
+ITM-v5.0.1-Windows-AArch64-Setup.exe
+ITM-v5.0.1-Linux-x64.AppImage
+ITM-v5.0.1-Linux-x64.deb
+ITM-v5.0.1-Linux-x64.rpm
+ITM-v5.0.1-Linux-AArch64.AppImage
+ITM-v5.0.1-Linux-AArch64.deb
+ITM-v5.0.1-Linux-AArch64.rpm
 ```
 
-`ITM-v5.0.0-MacOS-AArch64-APP.zip` and its original Ed25519 signature are also provided for v4.1.0 OTA. v5 updates use the same base with `.tar.gz` and its signature. AppImage/NSIS updates match and verify the application architecture; download DEB/RPM from the same Release and upgrade with the system package manager. No software repository is added. Original data, prompts, credential references and undo records remain; back up before upgrading.
+`ITM-v5.0.1-MacOS-AArch64-APP.zip` and its original Ed25519 signature are also provided for v4.1.0 OTA. v5 updates use the same base with `.tar.gz` and its signature. AppImage/NSIS updates match and verify the application architecture; download DEB/RPM from the same Release and upgrade with the system package manager. No software repository is added. Original data, prompts, credential references and undo records remain; back up before upgrading.
 
 * Release Changelog
 * SHA-256 verification information
@@ -539,11 +541,11 @@ ITM-v5.0.0-Linux-AArch64.rpm
 
 macOS packages use ad hoc signing and are not Apple-notarized; Windows installers have no distribution-certificate signature. OTA uses the existing ITM Ed25519 key, whose private part is never uploaded to GitHub. Package-content and source-build checks do not certify real-system support.
 
-The maintainer deferred full native operation, pixel and real AI/IMDb workflow acceptance. Windows/Linux hardware and the minimum macOS runtime are also uncertified. Existing screenshots are from v4.1.0 and reference the preserved interface; they do not establish v5 pixel acceptance.
+The native macOS application fetched live IMDb data for 14 films in an isolated library, wrote the results and restored each NFO byte for byte on undo. Full native workflows, pixel comparison, a live AI provider, physical Windows/Linux systems and the minimum macOS version still await acceptance. The screenshots show the v4.1.0 reference interface.
 
 [**View Releases →**](https://github.com/Eric-Hou1997/IMDb-Tech-Manager/releases)
 
-The five external languages use r2 ZIPs from this Release, including all original text and required task/platform messages. Verified r1 packs remain reusable offline; old logs are not rewritten.
+The five external languages reuse the v5.0.0 r2 ZIPs and their SHA-256 digests, including the original text and task and platform messages. Installed r1 packs can be restored offline, and old logs retain their original text.
 
 Simplified Chinese, Traditional Chinese, and English (United States) are built in. French, Russian, Japanese, Spanish, and Thai are provided as verified language packs on the matching app Release. See [`docs/language-packs.md`](../language-packs.md) for details.
 

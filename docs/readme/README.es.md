@@ -231,7 +231,7 @@ La expansión futura puede incluir:
 ITM y TCM mantienen una independencia relativa en el nivel arquitectónico y se comunican mediante Especificaciones técnicas y metadatos multimedia estandarizados, lo que deja margen para ampliarlos en distintas plataformas y entornos de biblioteca.
 
 
-v5.0.0 conserva las funciones, la interfaz y las operaciones de v4.1.0; solo cambia la pila y la adaptación a las plataformas.
+v5.0.1 conserva las funciones, la interfaz y las operaciones de v4.1.0; solo cambia la pila y la adaptación a las plataformas.
 
 ## 🧠 Principios de diseño
 
@@ -494,7 +494,7 @@ El repositorio incluye actualmente:
 
 ### Destinos de la versión actual
 
-v5.0.0 conserva las funciones, la interfaz y las operaciones de v4.1.0; solo cambia la pila y la adaptación a las plataformas.
+v5.0.1 conserva las funciones, la interfaz y las operaciones de v4.1.0; solo cambia la pila y la adaptación a las plataformas.
 
 Esta versión tiene cinco destinos y nueve formatos de paquetes, sin compilación para macOS Intel:
 
@@ -514,23 +514,25 @@ v5 utiliza un núcleo Rust, la WebView del sistema de Tauri y una interfaz TypeS
 
 ### Versión oficial actual
 
-**IMDb Tech Manager v5.0.0**
+**IMDb Tech Manager v5.0.1**
 
-Los archivos de v5.0.0 tienen estos nombres exactos:
+La v5.0.1 corrige fallos al obtener fichas técnicas de IMDb que aún se están cargando, recupera el reconocimiento de los identificadores de los NFO antiguos y asume el control del elemento de inicio de sesión original de macOS. En un Mac con Apple Silicon, busca actualizaciones en los ajustes de la v4.1.0 para pasar directamente a la v5.0.1.
+
+Los archivos de v5.0.1 tienen estos nombres exactos:
 
 ```text
-ITM-v5.0.0-MacOS-AArch64.dmg
-ITM-v5.0.0-Windows-x64-Setup.exe
-ITM-v5.0.0-Windows-AArch64-Setup.exe
-ITM-v5.0.0-Linux-x64.AppImage
-ITM-v5.0.0-Linux-x64.deb
-ITM-v5.0.0-Linux-x64.rpm
-ITM-v5.0.0-Linux-AArch64.AppImage
-ITM-v5.0.0-Linux-AArch64.deb
-ITM-v5.0.0-Linux-AArch64.rpm
+ITM-v5.0.1-MacOS-AArch64.dmg
+ITM-v5.0.1-Windows-x64-Setup.exe
+ITM-v5.0.1-Windows-AArch64-Setup.exe
+ITM-v5.0.1-Linux-x64.AppImage
+ITM-v5.0.1-Linux-x64.deb
+ITM-v5.0.1-Linux-x64.rpm
+ITM-v5.0.1-Linux-AArch64.AppImage
+ITM-v5.0.1-Linux-AArch64.deb
+ITM-v5.0.1-Linux-AArch64.rpm
 ```
 
-También se incluyen `ITM-v5.0.0-MacOS-AArch64-APP.zip` y su firma Ed25519 original para OTA v4.1.0. Las actualizaciones v5 usan la misma base con `.tar.gz` y su firma. Las actualizaciones AppImage/NSIS verifican la arquitectura de la aplicación; descargue DEB/RPM de la misma Release y actualice con el gestor del sistema. No se añade un repositorio de software. Se conservan datos, prompts, referencias a credenciales e historial de deshacer; haga una copia antes de actualizar.
+También se incluyen `ITM-v5.0.1-MacOS-AArch64-APP.zip` y su firma Ed25519 original para OTA v4.1.0. Las actualizaciones v5 usan la misma base con `.tar.gz` y su firma. Las actualizaciones AppImage/NSIS verifican la arquitectura de la aplicación; descargue DEB/RPM de la misma Release y actualice con el gestor del sistema. No se añade un repositorio de software. Se conservan datos, prompts, referencias a credenciales e historial de deshacer; haga una copia antes de actualizar.
 
 * Registro de cambios de la versión
 * Información de verificación SHA-256
@@ -539,11 +541,11 @@ También se incluyen `ITM-v5.0.0-MacOS-AArch64-APP.zip` y su firma Ed25519 origi
 
 Los paquetes macOS usan firma ad hoc sin notarización de Apple; los instaladores Windows no tienen firma de certificado de distribución. OTA conserva la clave ITM Ed25519 existente, cuya parte privada nunca se sube a GitHub. Las comprobaciones de paquetes y compilación no certifican compatibilidad en equipos reales.
 
-El mantenedor aplazó la aceptación completa de operaciones nativas, píxeles y flujos AI/IMDb reales. Los equipos Windows/Linux y la versión mínima de macOS tampoco están certificados. Las capturas existentes son de v4.1.0 y sirven de referencia para la interfaz conservada; no prueban la aceptación de píxeles de v5.
+La aplicación nativa de macOS obtuvo datos reales de IMDb de 14 películas en una biblioteca aislada, los escribió y restauró cada NFO byte por byte al deshacer. Quedan pendientes la validación de todos los flujos nativos, la comparación de píxeles, un proveedor de IA real, equipos físicos con Windows/Linux y la versión mínima de macOS. Las capturas muestran la interfaz de referencia de la v4.1.0.
 
 [**Ver versiones →**](https://github.com/Eric-Hou1997/IMDb-Tech-Manager/releases)
 
-Los cinco idiomas externos usan ZIP r2 de esta Release, con todos los textos originales y los mensajes necesarios de tareas y plataformas. Los paquetes r1 verificados se pueden reutilizar sin conexión; no se reescriben registros antiguos.
+Los cinco idiomas externos reutilizan los ZIP r2 de la v5.0.0 y sus sumas SHA-256. Incluyen los textos originales y los mensajes de tareas y plataformas. Los paquetes r1 instalados se pueden restaurar sin conexión y los registros antiguos conservan su texto.
 
 El chino simplificado, el chino tradicional y el inglés (Estados Unidos) están integrados. El francés, ruso, japonés, español y tailandés se ofrecen como paquetes de idioma verificados en la versión correspondiente de la aplicación. Consulta [`docs/language-packs.md`](../language-packs.md) para obtener más información.
 

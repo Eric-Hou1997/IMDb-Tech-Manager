@@ -6,4 +6,4 @@ This software is provided under the Apache License 2.0 and is provided “as is,
 
 This is an independently developed tool. It is not affiliated with, authorized by, or endorsed by IMDb.com, Inc. or tinyMediaManager. All trademarks belong to their respective owners.
 
-v5.0.0 provides nine package formats for five targets. Full native operation, pixel, real AI/IMDb and outstanding hardware acceptance remain uncertified. macOS uses ad hoc signing without Apple notarization; Windows installers have no distribution-certificate signature. Check the Release SHA-256 and signing instructions before use.
+v5.0.1 provides nine installation packages for five targets. Full native workflows, pixel comparisons, live AI service and hardware acceptance across targets remain incomplete. The macOS app is ad hoc signed and has no Apple notarization. The Windows installer has no distribution-certificate signature. Check the release SHA-256 digests and signing instructions before use.

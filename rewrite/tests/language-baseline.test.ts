@@ -103,7 +103,7 @@ test('changing only the UI locale preserves unsaved root edits while actual root
 });
 test('About links and current release facts preserve all eight original presentations',async()=>{
  const About=(await server.ssrLoadModule('/src/AboutPanel.vue')).default;
- const dates:Record<string,string>={'zh-CN':'2026-10-04 发布','zh-Hant':'2026-10-04 發布','en-US':'Released October 4, 2026','fr-FR':'Publiée le 4 octobre 2026','ru-RU':'Выпущено 4 октября 2026','ja-JP':'2026年10月4日にリリース','es-ES':'Lanzado el 4 de octubre de 2026','th-TH':'เผยแพร่เมื่อ 4 ตุลาคม 2569'};
+ const dates:Record<string,string>={'zh-CN':'2026-12-11 发布','zh-Hant':'2026-12-11 發布','en-US':'Released December 11, 2026','fr-FR':'Publiée le 11 décembre 2026','ru-RU':'Выпущено 11 декабря 2026','ja-JP':'2026年12月11日にリリース','es-ES':'Lanzado el 11 de diciembre de 2026','th-TH':'เผยแพร่เมื่อ 11 ธันวาคม 2569'};
  for(const locale of languageData.options.map((o:any)=>o.code)){
   const model=new Languages(async()=>assert.fail('SSR cannot invoke native APIs'),()=>{});model.snapshot=snapshot(locale);
   if(!['zh-CN','zh-Hant','en-US'].includes(locale)){
@@ -111,7 +111,7 @@ test('About links and current release facts preserve all eight original presenta
    model.snapshot.web_messages=Object.fromEntries(Object.entries(pack.web).map(([key,text])=>[stableMessageID(key),text]));
   }
   const html=await renderToString(createSSRApp({render:()=>h(About)}).provide(languageKey,model));
-  assert.ok(html.includes(dates[locale]),locale+': '+html.match(/<p[^>]*aboutMeta[^>]*>(.*?)<\/p>/)?.[1]);assert.ok(html.includes('v5.0.0'));assert.ok(html.includes('macOS · Windows · Linux'));
+  assert.ok(html.includes(dates[locale]),locale+': '+html.match(/<p[^>]*aboutMeta[^>]*>(.*?)<\/p>/)?.[1]);assert.ok(html.includes('v5.0.1'));assert.ok(html.includes('macOS · Windows · Linux'));
   const suffix=({'zh-Hant':'zh-Hant','en-US':'en','fr-FR':'fr','ru-RU':'ru','ja-JP':'ja','es-ES':'es','th-TH':'th'} as Record<string,string>)[locale];
   for(const name of ['PRIVACY','TERMS']){const path=suffix?`docs/legal/${name}.${suffix}.md`:`${name}.md`;await readFile(new URL('../../'+path,import.meta.url));assert.ok(html.includes('/blob/main/'+path));}
  }

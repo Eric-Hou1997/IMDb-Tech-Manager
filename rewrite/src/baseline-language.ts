@@ -1,3 +1,4 @@
+import {version as appVersion} from '../package.json';
 import {uiPatterns} from './baseline-ui-patterns';
 import data from './assets/baseline-languages.json' with {type:'json'};
 import platformMessages from './assets/platform-presentation.json' with {type:'json'};
@@ -10,7 +11,7 @@ export function stableMessageID(value:string){let hash=14695981039346656037n;for
 export function message(source:string,locale:string,external:Record<string,string>={}):string {
  const row=(platformMessages as Record<string,{english:string;traditional:string}>)[source.trim()];
  if(row){const value=locale==='zh-CN'?source.trim():locale==='zh-Hant'?row.traditional:locale==='en-US'?row.english:external[stableMessageID(row.english)]||row.english;return source.replace(source.trim(),value);}
- const current='v5.0.0',baseline='v4.1.0',versioned=source.includes(current);
+ const current=`v${appVersion}`,baseline='v4.1.0',versioned=source.includes(current);
  if(versioned)source=source.replaceAll(current,baseline);
  const finish=(value:string)=>versioned?value.replaceAll(baseline,current):value;
  if(locale==='zh-CN')return finish(source);

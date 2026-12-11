@@ -230,7 +230,7 @@ ITM 与 TCM 的职责划分**不与某一个操作系统或媒体服务器永久
 ITM 与 TCM 在架构上保持相对独立，通过标准化的 Technical Specifications 与媒体元数据进行衔接，从而为后续扩展不同平台和媒体库提供空间。
 
 
-v5.0.0 保留 v4.1.0 的功能、界面与操作，只更换技术栈并适配平台。
+v5.0.1 保留 v4.1.0 的功能、界面与操作，只更换技术栈并适配平台。
 
 ## 🧠 项目设计原则
 
@@ -495,7 +495,7 @@ IMDb Tech Manager 目前处于 **公开源码、持续开发阶段**。
 
 ### 当前发行目标
 
-v5.0.0 保留 v4.1.0 的功能、界面与操作，只更换技术栈并适配平台。
+v5.0.1 保留 v4.1.0 的功能、界面与操作，只更换技术栈并适配平台。
 
 本次发行目标共五个、九种安装包，没有 macOS Intel：
 
@@ -515,23 +515,25 @@ v5 运行 Rust 核心与 Tauri 系统 WebView，使用 TypeScript + Vue 3/Vite �
 
 ### 当前正式版本
 
-**IMDb Tech Manager v5.0.0**
+**IMDb Tech Manager v5.0.1**
 
-v5.0.0 发行文件使用以下准确名称：
+v5.0.1 修复部分 IMDb 技术页加载未完成时的抓取失败，并恢复旧 NFO 片号识别及 macOS 旧登录项接管。Apple Silicon Mac 可从 v4.1.0 在设置中检查更新，直接升级至 v5.0.1。
+
+v5.0.1 发行文件使用以下准确名称：
 
 ```text
-ITM-v5.0.0-MacOS-AArch64.dmg
-ITM-v5.0.0-Windows-x64-Setup.exe
-ITM-v5.0.0-Windows-AArch64-Setup.exe
-ITM-v5.0.0-Linux-x64.AppImage
-ITM-v5.0.0-Linux-x64.deb
-ITM-v5.0.0-Linux-x64.rpm
-ITM-v5.0.0-Linux-AArch64.AppImage
-ITM-v5.0.0-Linux-AArch64.deb
-ITM-v5.0.0-Linux-AArch64.rpm
+ITM-v5.0.1-MacOS-AArch64.dmg
+ITM-v5.0.1-Windows-x64-Setup.exe
+ITM-v5.0.1-Windows-AArch64-Setup.exe
+ITM-v5.0.1-Linux-x64.AppImage
+ITM-v5.0.1-Linux-x64.deb
+ITM-v5.0.1-Linux-x64.rpm
+ITM-v5.0.1-Linux-AArch64.AppImage
+ITM-v5.0.1-Linux-AArch64.deb
+ITM-v5.0.1-Linux-AArch64.rpm
 ```
 
-另附 `ITM-v5.0.0-MacOS-AArch64-APP.zip` 及原 Ed25519 签名供 v4.1.0 OTA 使用；v5 更新使用同基名 `.tar.gz` 与对应签名。AppImage/NSIS 更新按应用架构匹配并验签；DEB/RPM 从同一 Release 下载后由系统包管理器升级，没有新增软件源。原数据、提示词、凭据引用与撤销资料保留，升级前仍请备份。
+另附 `ITM-v5.0.1-MacOS-AArch64-APP.zip` 及原 Ed25519 签名供 v4.1.0 OTA 使用；v5 更新使用同基名 `.tar.gz` 与对应签名。AppImage/NSIS 更新按应用架构匹配并验签；DEB/RPM 从同一 Release 下载后由系统包管理器升级，没有新增软件源。原数据、提示词、凭据引用与撤销资料保留，升级前仍请备份。
 
 * Release Changelog
 * SHA-256 校验信息
@@ -540,11 +542,11 @@ ITM-v5.0.0-Linux-AArch64.rpm
 
 macOS 包使用临时签名，未做 Apple 公证；Windows 安装程序没有发行证书签名。OTA 使用现有 ITM Ed25519 密钥，私钥不上传 GitHub。包内容和源码构建检查不能代替实机支持认证。
 
-维护者暂缓完整原生操作、像素及真实 AI/IMDb 流程验收；Windows/Linux 实机与最低 macOS 运行也未认证。现有截图来自 v4.1.0，作为保留界面的参照，不是 v5 像素验收结果。
+macOS 原生程序已在隔离资料库中对 14 部影片完成真实 IMDb 抓取、写入及逐字节撤销。完整原生操作、像素对照、真实 AI 服务、Windows/Linux 实机及最低 macOS 版本仍待验收。现有截图取自 v4.1.0，供界面对照。
 
 [**查看 Releases →**](https://github.com/Eric-Hou1997/IMDb-Tech-Manager/releases)
 
-五种外部语言使用本次 Release 的 r2 ZIP，包含全部原文案及必要任务/平台提示；已验证旧 r1 离线可复用，旧日志不重写。
+五种外部语言沿用 v5.0.0 的 r2 ZIP 和 SHA-256，包含原版文案及任务和平台提示。已安装的 r1 包可离线恢复，旧日志保留原文。
 
 应用内置简体中文、繁體中文和 English (United States)。法语、俄语、日语、西班牙语与泰语通过对应应用版本的 GitHub Release 语言包提供，下载并验证后加载。详情见 [`docs/language-packs.md`](./docs/language-packs.md)。
 

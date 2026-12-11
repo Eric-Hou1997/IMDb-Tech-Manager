@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {version as appVersion} from '../package.json';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { invoke } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
@@ -15,7 +16,7 @@ watch(()=>props.active,value=>{if(value&&ready&&alive)void check();});
 onMounted(async()=>{try{identity.value=await invoke<InstallationIdentity>('update_identity');progress.value=await invoke<UpdateProgress|null>('update_status');const stop=await listen<UpdateProgress>('update-progress',event=>{if(alive)progress.value=event.payload;});if(!alive){stop();return;}unlisten=stop;ready=true;if(props.active)await check();}catch(e){if(alive)error.value=failure(e);}});
 onUnmounted(()=>{alive=false;unlisten?.();});
 const labels:Record<string,string>={'checking':'检查更新','available':'可更新','up-to-date':'已是最新版本','downloading':'正在下载','verifying':'正在验签','installing':'正在安装','installed-awaiting-health':'等待新版启动验证','verified':'更新已验证','failed':'更新失败','cancelled':'已取消','interrupted':'上次更新已中断','recovery-required':'需要恢复检查'};
-const stateText=computed(()=>checking.value?'正在检查 GitHub 正式发布…':error.value&&!installFailed.value?`检查失败：${error.value}`:progress.value?.phase==='available'?`最新版本 ${progress.value.version} 可用`:progress.value?.phase==='up-to-date'?`已是最新版本 ${progress.value.version||'5.0.0'}`:progress.value?labels[progress.value.phase]||progress.value.phase:'尚未检查更新');
+const stateText=computed(()=>checking.value?'正在检查 GitHub 正式发布…':error.value&&!installFailed.value?`检查失败：${error.value}`:progress.value?.phase==='available'?`最新版本 ${progress.value.version} 可用`:progress.value?.phase==='up-to-date'?`已是最新版本 ${progress.value.version||appVersion}`:progress.value?labels[progress.value.phase]||progress.value.phase:'尚未检查更新');
 const checkText=computed(()=>checking.value?'正在检查…':error.value&&!installFailed.value?'重试检查':progress.value?.phase==='available'?'下载并安装':progress.value?.phase==='up-to-date'?'已是最新版本':'检查更新');
 </script>
 <template>

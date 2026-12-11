@@ -6,4 +6,4 @@ Este software se proporciona bajo Apache License 2.0 y «tal cual», sin garant�
 
 Es una herramienta desarrollada de forma independiente. No está afiliada, autorizada ni respaldada por IMDb.com, Inc. o tinyMediaManager. Todas las marcas pertenecen a sus respectivos propietarios.
 
-v5.0.0 ofrece nueve formatos de paquetes para cinco destinos. Las operaciones nativas completas, los píxeles, los flujos AI/IMDb reales y la aceptación de equipos pendiente no están certificados. macOS usa firma ad hoc sin notarización de Apple; los instaladores Windows no tienen firma de certificado de distribución. Compruebe el SHA-256 y las instrucciones de firma de la Release antes de usarla.
+La v5.0.1 ofrece nueve paquetes de instalación para cinco plataformas de destino. La validación de todos los flujos nativos, la comparación de píxeles, un servicio de IA real y las pruebas de hardware de las plataformas siguen incompletas. La aplicación macOS tiene firma ad hoc y carece de notarización de Apple. El instalador de Windows carece de firma con certificado de distribución. Antes de usar el programa, comprueba las sumas SHA-256 y las indicaciones de firma de la versión.

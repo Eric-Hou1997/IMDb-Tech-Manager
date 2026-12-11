@@ -1,0 +1,13 @@
+name: Published ITM direct upgrade from macOS v4.1.0
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  direct-upgrade:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/rewrite/macos_direct_upgrade.py

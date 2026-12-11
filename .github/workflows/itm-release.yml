@@ -84,6 +84,9 @@ jobs:
         env:
           ITM_RELEASE_BUILD: '1'
         run: python rewrite/tools/release.py --target ${{ matrix.target }} --target-dir rewrite/src-tauri/target --output build/v5-packages
+      - name: Verify packaged Mac first launch with v4 settings and login item
+        if: runner.os == 'macOS' && !inputs.checks_only
+        run: python3 tools/rewrite/macos_direct_upgrade.py --candidate build/v5-packages/*-MacOS-AArch64-APP.zip
       - uses: actions/upload-artifact@v4
         if: ${{ !inputs.checks_only }}
         with:

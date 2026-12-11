@@ -1,6 +1,6 @@
 [package]
 name = "itm-core"
-version = "5.0.0"
+version = "5.0.1"
 edition = "2021"
 license = "Apache-2.0"
 authors = ["侯雁泽"]
