@@ -25,10 +25,10 @@ final class UpdateUI: XCTestCase {
         let settings = button("openSettings", "设置")
         XCTAssertTrue(settings.waitForExistence(timeout: 45), app.debugDescription)
         settings.click()
-        let action = button("checkTechUpdate", "下载并安装")
+        let expected = fm.fileExists(atPath: work.appendingPathComponent("probe-only").path) ? "已是最新版本" : "下载并安装"
+        let action = button("checkTechUpdate", expected)
         XCTAssertTrue(action.waitForExistence(timeout: 30), app.debugDescription)
         XCTAssertTrue(show(action), app.debugDescription)
-        let expected = fm.fileExists(atPath: work.appendingPathComponent("probe-only").path) ? "已是最新版本" : "下载并安装"
         let ready = NSPredicate { _,_ in action.exists && [action.label, action.title, action.value as? String ?? ""].contains(expected) }
         let checked = expectation(for: ready, evaluatedWith: action)
         wait(for: [checked], timeout: 75)
