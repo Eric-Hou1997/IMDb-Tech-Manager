@@ -550,5 +550,30 @@
     "No new Rust business core exists yet; differential new/old parity is pending.",
     "A passed mixed contract may include source assertions. See each test; it is not full desktop acceptance.",
     "TCM Windows PowerShell, Emby and service integration require the Windows gate."
-  ]
+  ],
+  "original_vue_pixel_revalidation_2026_10_04": {
+    "artifact": "build/rewrite/native-acceptance-20261004/pixel-comparison.json",
+    "scenes": [
+      "overview",
+      "specs",
+      "tags",
+      "settings",
+      "language",
+      "about",
+      "tv-empty",
+      "task-idle",
+      "onboarding",
+      "ai-advanced",
+      "columns"
+    ],
+    "changed_pixels": 0,
+    "reference": "preserved macos/web/index.html with isolated readonly responses; release metadata normalized to current approved facts",
+    "candidate": "current Vue/Vite dist with isolated readonly IPC substitute",
+    "conditions": "same IAB renderer, zh-CN, 1280x720, one isolated movie or empty scene, matching state",
+    "limitations": [
+      "Layout evidence only; native Tauri IPC is proven separately by actual IMDb flow.",
+      "Not complete native WebKit pixel, every state, every language or every viewport acceptance.",
+      "Current local corrections are not in published v5.0.0."
+    ]
+  }
 }

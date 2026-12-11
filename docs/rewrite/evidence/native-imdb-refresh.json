@@ -15,5 +15,461 @@
   "cached_repeat": "completed without another network attempt",
   "cancelled_refresh": "cancelled; HTTP WAF and cancelled system-webview attempts retained",
   "write_operation_id": "1fd0bea1-18b3-43d9-90ba-badba9b32cb7",
-  "scope": "macOS ARM64; isolated copy of Casino Royale fixture; no other platform implied"
+  "scope": "macOS ARM64; isolated copy of Casino Royale fixture; no other platform implied",
+  "original_vue_revalidation_2026_10_04": {
+    "scope": "macOS ARM64 isolated original Vue UI; previous top-level workbench undo/cache/cancel evidence remains separate.",
+    "app_identifier": "io.github.eric-hou1997.itm.first-run.validation",
+    "real_native_ipc": true,
+    "imdb": "tt0061452",
+    "tasks": [
+      "21044e52-66ba-4020-83ff-c0c432c4d0ac",
+      "509070f6-b3f5-4103-bdd5-a922b2ba41ad"
+    ],
+    "fetch_receipts": "build/rewrite/native-acceptance-20261004/real-imdb-receipts.json",
+    "visible_result": "build/rewrite/native-acceptance-20261004/v5-imdb-success.png",
+    "ordinary_http_status": 202,
+    "fallback": "system-webview",
+    "fetches_completed": 2,
+    "writes_committed": 2,
+    "spec_sections": 10,
+    "second_raw_page_bytes": 1221413,
+    "data_protection": {
+      "outside_specs_byte_identical": true,
+      "bom_preserved": true,
+      "crlf_preserved": true,
+      "mode_preserved": true,
+      "isolated_after_sha256": "c6df2183cfcc851b4647d5dad4e7f093e95d9bc7f4830c8bb706af7e21f25312",
+      "existing_nfo_bytes_and_mtime_unchanged": 101,
+      "baseline_source_assets_unchanged": 75
+    },
+    "found_defects": [
+      "Valid IMDb page with WAF integration script rejected during raw-cache persistence; fixed and native reverified.",
+      "Inspector retained previous fetch source hash; subsequent edit rejected source-conflict without a write. Frontend correction passed behavior regression; native follow-up pending unlock."
+    ],
+    "remaining": [
+      "Current native fetch-to-edit/undo/cancel and native pixel/close paths",
+      "Real AI: maintainer cannot provide provider configuration",
+      "Windows/Linux real runtime acceptance"
+    ],
+    "source_digests": {
+      "rewrite/src-tauri/core/src/imdb_cache.rs": "88252def4a4d680f056f4adeec58f5c71b386234769cd129c05ac26e15d55d15",
+      "rewrite/src/LibraryPanel.vue": "a8f0e3eb29102ce16d19ca00e2f2a05bb2e48a17ca3e562537bdafab3631757c"
+    },
+    "published_assets_changed": false
+  },
+  "legacy_v410_and_v5_fetch_fix_2026_12_11": {
+    "request": "Maintainer reports v4.1.0 cannot fetch The Odyssey, Spider-Man: Brand New Day and all four Expendables; explicitly requests the same corrections in v5.",
+    "scope": "macOS ARM64 native legacy helper and engine, v5 Tauri acquisition and transaction commands, old-library compatibility and random forced-refresh controls.",
+    "v4_branch": "codex/fix-v410-imdb-fetch",
+    "defects": [
+      "Native/Chrome readiness accepted large metadata-only HTML before technical data loaded.",
+      "Legacy Python/native WAF classification rejected fully populated technical pages containing normal integration scripts."
+    ],
+    "original_reproduction": {
+      "imdb_http_status": 202,
+      "original_native_early_page_bytes": 20550,
+      "technical_values_present": false,
+      "waited_page_bytes": 1373198,
+      "waited_page_has_useful_specs": true,
+      "original_rejects_waited_page_as_waf": true
+    },
+    "results": [
+      {
+        "title": "敢死队4",
+        "imdb": "tt3291150",
+        "page_sha256": "59eb03302d60771d1b17f967c3c9213a9f2afb4a98a4df99e554a4076db37a44",
+        "page_bytes": 1368105,
+        "v4_status": "ok",
+        "v4_method": "webkit-dom:desktop",
+        "v5_specs_identical": true,
+        "fields_with_values": [
+          "Aspect ratio",
+          "Camera",
+          "Cinematographic Process",
+          "Color",
+          "Negative Format",
+          "Printed Film Format",
+          "Runtime",
+          "Sound mix"
+        ],
+        "v5_raw_cache_accepted_and_specs_identical": true
+      },
+      {
+        "title": "奥德赛",
+        "imdb": "tt33764258",
+        "page_sha256": "c7765f2d28b27216675bc4562ca2dbbff3df181720d0306b291f710ebea11bc1",
+        "page_bytes": 1378153,
+        "v4_status": "ok",
+        "v4_method": "webkit-dom:desktop",
+        "v5_specs_identical": true,
+        "fields_with_values": [
+          "Aspect ratio",
+          "Camera",
+          "Cinematographic Process",
+          "Color",
+          "Laboratory",
+          "Negative Format",
+          "Printed Film Format",
+          "Runtime",
+          "Sound mix"
+        ],
+        "v5_raw_cache_accepted_and_specs_identical": true
+      },
+      {
+        "title": "崭新之日",
+        "imdb": "tt22084616",
+        "page_sha256": "1550e98477f0aa68d3fcba45ebf1a70f887d41f731a35c1ae92925ce733b078b",
+        "page_bytes": 1383376,
+        "v4_status": "ok",
+        "v4_method": "webkit-dom:desktop",
+        "v5_specs_identical": true,
+        "fields_with_values": [
+          "Aspect ratio",
+          "Camera",
+          "Cinematographic Process",
+          "Color",
+          "Laboratory",
+          "Negative Format",
+          "Printed Film Format",
+          "Runtime",
+          "Sound mix"
+        ],
+        "v5_raw_cache_accepted_and_specs_identical": true
+      },
+      {
+        "title": "敢死队1",
+        "imdb": "tt1320253",
+        "page_sha256": "023ee6ad20ca62d8be237f0dbe66878fc2a2f166091a204bef1946740117a05c",
+        "page_bytes": 1375943,
+        "v4_status": "ok",
+        "v4_method": "webkit-dom:desktop",
+        "v5_specs_identical": true,
+        "fields_with_values": [
+          "Aspect ratio",
+          "Camera",
+          "Cinematographic Process",
+          "Color",
+          "Film Length",
+          "Laboratory",
+          "Negative Format",
+          "Printed Film Format",
+          "Runtime",
+          "Sound mix"
+        ],
+        "v5_raw_cache_accepted_and_specs_identical": true
+      },
+      {
+        "title": "敢死队2",
+        "imdb": "tt1764651",
+        "page_sha256": "b2ef3798c9d54bebb06cb41cceddd2eafe1aec753ea402e8b1deaaf1f204574c",
+        "page_bytes": 1374028,
+        "v4_status": "ok",
+        "v4_method": "webkit-dom:desktop",
+        "v5_specs_identical": true,
+        "fields_with_values": [
+          "Aspect ratio",
+          "Camera",
+          "Cinematographic Process",
+          "Color",
+          "Film Length",
+          "Laboratory",
+          "Negative Format",
+          "Printed Film Format",
+          "Runtime",
+          "Sound mix"
+        ],
+        "v5_raw_cache_accepted_and_specs_identical": true
+      },
+      {
+        "title": "敢死队3",
+        "imdb": "tt2333784",
+        "page_sha256": "59b88201657d425972e46e326204032247fd402d1b235985d3e64bfade074bd1",
+        "page_bytes": 1373272,
+        "v4_status": "ok",
+        "v4_method": "webkit-dom:desktop",
+        "v5_specs_identical": true,
+        "fields_with_values": [
+          "Aspect ratio",
+          "Camera",
+          "Cinematographic Process",
+          "Color",
+          "Laboratory",
+          "Negative Format",
+          "Printed Film Format",
+          "Runtime",
+          "Sound mix"
+        ],
+        "v5_raw_cache_accepted_and_specs_identical": true
+      }
+    ],
+    "artifact": "build/diagnostics/imdb-fetch-20261211/verification.json",
+    "v4_patch": "build/diagnostics/imdb-fetch-20261211/v4.1.0-imdb-fetch-fix.patch",
+    "verification": {
+      "v4": [
+        "imdb_fetch_readiness_contract (Python + compiled Objective-C classifiers)",
+        "webkit_fallback_contract",
+        "cache_budget_contract",
+        "performance_contract (fresh timestamp fixture corrected)",
+        "python_compat_contract",
+        "real_007_fixture_contract",
+        "pacific_rim_contract",
+        "cache_ui_contract",
+        "focused_regression_contract",
+        "http_meter_contract",
+        "engine --self-test",
+        "clang -fsyntax-only -fobjc-arc -Wall -Wextra -Werror"
+      ],
+      "v5": [
+        "Rust source_specs, cache_maintenance, acquisition, migration_cache: all passed",
+        "Clippy on affected library/tests with warnings denied",
+        "Rustfmt on changed Rust files",
+        "Six captured real pages and six raw gzip/metadata cache pairs match v4 specifications"
+      ]
+    },
+    "limitations": [
+      "The formerly configured media volume was offline. The 600+ production NFOs and their original failed attempts were not available.",
+      "The native checks used the same application commands with a dedicated validation identity and temporary NFOs. Full installed GUI, native pixel parity, real AI provider and Windows/Linux physical desktop acceptance remain open.",
+      "The published v5.0.0 package predates the source corrections."
+    ],
+    "v4_commit": "4a8b72a91da5895d3808e2080e44f5de9f841d5e",
+    "v5_commit": "c70706c50b7fe43f68eb58ca4102cebd197aac3f",
+    "extended_sample": {
+      "seed": 20261211,
+      "populations": {
+        "preserved_movie_nfos": 27,
+        "movielens_after_excluding_preserved_ids": 9716,
+        "recent_best_picture_winners": 5
+      },
+      "movielens_source": "https://grouplens.org/datasets/movielens/latest/",
+      "movielens_archive_sha256": "696d65a3dfceac7c45750ad32df2c259311949efec81f0f144fdfb91ebc9e436",
+      "additional_titles": [
+        {
+          "imdb": "tt0090264",
+          "title": "007：雷霆杀机",
+          "selection": "local preserved NFOs"
+        },
+        {
+          "imdb": "tt0061452",
+          "title": "007别传：皇家夜总会",
+          "selection": "local preserved NFOs"
+        },
+        {
+          "imdb": "tt0059800",
+          "title": "007：霹雳弹",
+          "selection": "local preserved NFOs"
+        },
+        {
+          "imdb": "tt0154443",
+          "title": "8 ½ Women (a.k.a. 8 1/2 Women) (a.k.a. Eight and a Half Women) (1999)",
+          "selection": "MovieLens latest-small"
+        },
+        {
+          "imdb": "tt0160127",
+          "title": "Charlie's Angels (2000)",
+          "selection": "MovieLens latest-small"
+        },
+        {
+          "imdb": "tt0405469",
+          "title": "Wild, The (2006)",
+          "selection": "MovieLens latest-small"
+        },
+        {
+          "imdb": "tt6710474",
+          "title": "Everything Everywhere All at Once",
+          "selection": "recent Best Picture winners (2021–2025 ceremonies)"
+        },
+        {
+          "imdb": "tt15398776",
+          "title": "Oppenheimer",
+          "selection": "recent Best Picture winners (2021–2025 ceremonies)"
+        }
+      ],
+      "already_ready_controls": [
+        {
+          "id": "tt0090264",
+          "saved_in_nfo": "2026-08-17T20:35:33+00:00",
+          "ordinary_v4_result": "spec-ready",
+          "acquisition_calls": 0
+        },
+        {
+          "id": "tt0061452",
+          "saved_in_nfo": "2026-08-17T20:55:33+00:00",
+          "ordinary_v4_result": "spec-ready",
+          "acquisition_calls": 0
+        },
+        {
+          "id": "tt0059800",
+          "saved_in_nfo": "2026-08-17T20:23:17+00:00",
+          "ordinary_v4_result": "spec-ready",
+          "acquisition_calls": 0
+        }
+      ],
+      "unmodified_v4_helper": [
+        {
+          "id": "tt0090264",
+          "original_helper_exit": 0,
+          "returned_bytes": 20564,
+          "old_helper_returned_technical_values": false,
+          "v4_original_recognizes_challenge": false
+        },
+        {
+          "id": "tt15398776",
+          "original_helper_exit": 0,
+          "returned_bytes": 20952,
+          "old_helper_returned_technical_values": false,
+          "v4_original_recognizes_challenge": false
+        }
+      ],
+      "native_results": [
+        {
+          "imdb": "tt33764258",
+          "initial_http": "imdb-waf-challenge",
+          "fields": 9,
+          "v4_original_classifies_completed_page_as_challenge": true,
+          "v4_fixed_classifies_completed_page_as_challenge": false,
+          "specs_equal": true,
+          "write_and_byte_exact_undo": true
+        },
+        {
+          "imdb": "tt22084616",
+          "initial_http": "imdb-waf-challenge",
+          "fields": 9,
+          "v4_original_classifies_completed_page_as_challenge": true,
+          "v4_fixed_classifies_completed_page_as_challenge": false,
+          "specs_equal": true,
+          "write_and_byte_exact_undo": true
+        },
+        {
+          "imdb": "tt1320253",
+          "initial_http": "imdb-waf-challenge",
+          "fields": 10,
+          "v4_original_classifies_completed_page_as_challenge": true,
+          "v4_fixed_classifies_completed_page_as_challenge": false,
+          "specs_equal": true,
+          "write_and_byte_exact_undo": true
+        },
+        {
+          "imdb": "tt1764651",
+          "initial_http": "imdb-waf-challenge",
+          "fields": 10,
+          "v4_original_classifies_completed_page_as_challenge": true,
+          "v4_fixed_classifies_completed_page_as_challenge": false,
+          "specs_equal": true,
+          "write_and_byte_exact_undo": true
+        },
+        {
+          "imdb": "tt2333784",
+          "initial_http": "imdb-waf-challenge",
+          "fields": 9,
+          "v4_original_classifies_completed_page_as_challenge": true,
+          "v4_fixed_classifies_completed_page_as_challenge": false,
+          "specs_equal": true,
+          "write_and_byte_exact_undo": true
+        },
+        {
+          "imdb": "tt3291150",
+          "initial_http": "imdb-waf-challenge",
+          "fields": 8,
+          "v4_original_classifies_completed_page_as_challenge": true,
+          "v4_fixed_classifies_completed_page_as_challenge": false,
+          "specs_equal": true,
+          "write_and_byte_exact_undo": true
+        },
+        {
+          "imdb": "tt0090264",
+          "initial_http": "imdb-waf-challenge",
+          "fields": 10,
+          "v4_original_classifies_completed_page_as_challenge": true,
+          "v4_fixed_classifies_completed_page_as_challenge": false,
+          "specs_equal": true,
+          "write_and_byte_exact_undo": true
+        },
+        {
+          "imdb": "tt0061452",
+          "initial_http": "imdb-waf-challenge",
+          "fields": 10,
+          "v4_original_classifies_completed_page_as_challenge": true,
+          "v4_fixed_classifies_completed_page_as_challenge": false,
+          "specs_equal": true,
+          "write_and_byte_exact_undo": true
+        },
+        {
+          "imdb": "tt0059800",
+          "initial_http": "imdb-waf-challenge",
+          "fields": 9,
+          "v4_original_classifies_completed_page_as_challenge": true,
+          "v4_fixed_classifies_completed_page_as_challenge": false,
+          "specs_equal": true,
+          "write_and_byte_exact_undo": true
+        },
+        {
+          "imdb": "tt0154443",
+          "initial_http": "imdb-waf-challenge",
+          "fields": 8,
+          "v4_original_classifies_completed_page_as_challenge": true,
+          "v4_fixed_classifies_completed_page_as_challenge": false,
+          "specs_equal": true,
+          "write_and_byte_exact_undo": true
+        },
+        {
+          "imdb": "tt0160127",
+          "initial_http": "imdb-waf-challenge",
+          "fields": 10,
+          "v4_original_classifies_completed_page_as_challenge": true,
+          "v4_fixed_classifies_completed_page_as_challenge": false,
+          "specs_equal": true,
+          "write_and_byte_exact_undo": true
+        },
+        {
+          "imdb": "tt0405469",
+          "initial_http": "imdb-waf-challenge",
+          "fields": 8,
+          "v4_original_classifies_completed_page_as_challenge": true,
+          "v4_fixed_classifies_completed_page_as_challenge": false,
+          "specs_equal": true,
+          "write_and_byte_exact_undo": true
+        },
+        {
+          "imdb": "tt6710474",
+          "initial_http": "imdb-waf-challenge",
+          "fields": 9,
+          "v4_original_classifies_completed_page_as_challenge": true,
+          "v4_fixed_classifies_completed_page_as_challenge": false,
+          "specs_equal": true,
+          "write_and_byte_exact_undo": true
+        },
+        {
+          "imdb": "tt15398776",
+          "initial_http": "imdb-waf-challenge",
+          "fields": 9,
+          "v4_original_classifies_completed_page_as_challenge": true,
+          "v4_fixed_classifies_completed_page_as_challenge": false,
+          "specs_equal": true,
+          "write_and_byte_exact_undo": true
+        }
+      ],
+      "historical_control": "The October 4 native receipt for tt0061452 already recorded HTTP 202 followed by a successful system WebView fetch. Exact onset in the maintainer library is unknown."
+    },
+    "upgrade_verification": {
+      "from": "v4.1.0",
+      "to": "v5.0.0",
+      "channel": "macOS ARM64 legacy OTA",
+      "original_updater_verified_public_zip": true,
+      "zip_sha256": "c52932256bbf357817c083ed18344371c3249abf60256d9da781a5ca2cbc41db",
+      "isolated_swap": "v5.0.0 app and v4.1.0 backup with matching launcher hashes; signed app integrity checked; GUI relaunch omitted",
+      "known_published_first_launch_issue": "Original IMDbTechManagerCore --agent LaunchAgent filename is recognized starting in the maintenance source."
+    },
+    "five_target_source_validation": {
+      "commit": "c70706c50b7fe43f68eb58ca4102cebd197aac3f",
+      "run": "https://github.com/Eric-Hou1997/IMDb-Tech-Manager/actions/runs/48809955557",
+      "targets": [
+        "build (windows-2022, x86_64-pc-windows-msvc, nsis)",
+        "build (windows-11-arm, aarch64-pc-windows-msvc, nsis)",
+        "build (macos-15, aarch64-apple-darwin, app,dmg)",
+        "build (ubuntu-22.04-arm, aarch64-unknown-linux-gnu, appimage,deb,rpm)",
+        "build (ubuntu-22.04, x86_64-unknown-linux-gnu, appimage,deb,rpm)"
+      ],
+      "result": "success"
+    }
+  }
 }

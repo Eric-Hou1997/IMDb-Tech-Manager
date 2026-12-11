@@ -1657,7 +1657,7 @@
   "current_delivery": {
     "product": "ITM",
     "original_flow": "original catalog, Inspector edits, task-center logs/recovery, owned preview adoption and original ZIP languages; dynamic AI Inspector/failure queue and original AI/root settings; original two-directory startup settings and server-saved layout compatibility; original first-run confirmation and read-only TMM candidates; original stripped-manifest Sidecar recovery through inspection, preview, approved transactions and undo; original App login preference and verified old login handoff; frozen task language, per-item status and actionable error presentation with compatible r1 and v5 r2 ZIP descriptors; confirmed roots-save read-only indexing after the startup timeout",
-    "status": "released-v5.0.0-human-native-acceptance-deferred",
+    "status": "published-v5.0.0-maintenance-source-verified",
     "sources": [
       "rewrite/src/LibraryPanel.vue",
       "rewrite/src/CatalogList.vue",
@@ -1722,7 +1722,13 @@
       "rewrite/src/UpdatePanel.vue",
       "rewrite/src-tauri/src/public_links.rs",
       ".github/workflows/itm-release.yml",
-      "rewrite/tools/release.py"
+      "rewrite/tools/release.py",
+      "rewrite/src-tauri/core/src/imdb_cache.rs",
+      "rewrite/src/CacheSettings.vue",
+      "rewrite/src/AboutPanel.vue",
+      "rewrite/src/AutomaticPanel.vue",
+      "rewrite/src/CatalogHeader.vue",
+      "rewrite/src/catalog-layout.ts"
     ],
     "verification": [
       "rewrite/tests/catalog-baseline.test.ts",
@@ -1765,11 +1771,15 @@
       "rewrite/tests/lifecycle-settings.test.ts",
       "rewrite/src-tauri/core/tests/acquisition.rs",
       "rewrite/tests/update-settings.test.ts",
-      "rewrite/src-tauri/core/examples/verify_update.rs"
+      "rewrite/src-tauri/core/examples/verify_update.rs",
+      "rewrite/src-tauri/core/tests/cache_maintenance.rs",
+      "rewrite/tests/cache-settings.test.ts"
     ],
     "pending": [
-      "maintainer-deferred full native/pixel/real AI/IMDb and legacy installation operations",
-      "Windows/Linux hardware and minimum macOS runtime acceptance remain unverified"
+      "Real AI provider flow awaits provider configuration.",
+      "Native UI pixel parity and full installed desktop flows remain open. Isolated macOS native fetch/write/undo is recorded in the IMDb ledger.",
+      "Physical Windows/Linux runtime and minimum macOS version remain unverified.",
+      "The fixes require a new version for distribution to installed systems."
     ],
     "release_authorization": "Maintainer explicitly authorized GitHub cloud validation, packaging, cleanup, synchronization, final v5.0.0 tag and publication; no sub-agents.",
     "build_runs": {
@@ -1790,6 +1800,45 @@
       "github_api_readback": "34/34 exact names, uploaded state, sizes and SHA-256; latest stable v5.0.0; old tags unchanged",
       "public_downloads": "Five r2 language ZIPs, ITM-update.json and legacy OTA signature downloaded without authentication and match exact source/local digests"
     },
-    "cleanup": "16.29 GiB repository target cache removed with source hashes preserved; final Python bytecode cleanup preserved 410 sources; 2.32 GiB temporary CI/verifier copies removed after publication. Final 34 assets, old build evidence, baseline source/data/keys/tests retained."
+    "cleanup": "16.29 GiB repository target cache removed with source hashes preserved; final Python bytecode cleanup preserved 410 sources; 2.32 GiB temporary CI/verifier copies removed after publication. Final 34 assets, old build evidence, baseline source/data/keys/tests retained.",
+    "post_release_validation": {
+      "date": "2026-10-04",
+      "request": "maintainer reopened pixel and real AI/IMDb verification",
+      "artifact_directory": "build/rewrite/native-acceptance-20261004",
+      "pixel": "11 saved paired IAB screenshots have zero differing pixels at 1280x720 in zh-CN with isolated read-only fixtures; native rendering, other viewports/locales and every dynamic state are not implied.",
+      "imdb": "Two real original-UI manual fetches for tt0061452 completed HTTP-202 to system-WebView fallback and committed Technical Specs. After cache correction, the second fetch retained 1221413 raw-page bytes without the previous error.",
+      "corrections": [
+        "Restore original header status pills, field settings icon, width budget and empty state.",
+        "Restore original cache formatting/wording and native clear confirmation; restore update check labels and explicit install confirmation entry.",
+        "Restore About release date/platform line in all eight languages with v5.0.0 facts.",
+        "Accept a verified technical payload despite successful-page WAF integration scripts; reject actual challenge, malformed/mismatched and oversized pages.",
+        "Reload authoritative Inspector when the catalog source hash changes; preserve unchanged drafts and active writes."
+      ],
+      "verification": [
+        "Affected Rust cache maintenance, migration cache and acquisition regressions passed; itm-core Clippy with denied warnings and macOS ARM64 development build passed.",
+        "Affected frontend regressions, Vue typecheck/build, Rust formatting and git diff --check passed.",
+        "101 existing NFO byte/mtime snapshots and 75 baseline source/asset/legal digests unchanged; isolated NFO preserves all bytes outside technicalspecs, BOM, CRLF and mode."
+      ],
+      "native_followup": "After the second fetch, an Inspector edit was correctly rejected for stale source hash and did not write. Frontend correction has behavioral coverage; third fetch/edit/undo and current native pixel/exit checks require unlock.",
+      "ai": "blocked-no-provider-configuration",
+      "publication": "Published v5.0.0 tag/commit and artifacts unchanged; local work only."
+    },
+    "imdb_fetch_fix_2026_12_11": {
+      "status": "source-pushed-native-imdb-and-five-target-source-checks-passed",
+      "request": "Fix reported legacy v4.1.0 IMDb fetch failures and cover the same improvements in v5.",
+      "v4_scope": "Isolated v4.1.0 maintenance worktree; current macos baseline untouched.",
+      "v4_branch": "codex/fix-v410-imdb-fetch",
+      "v4_result": "Six real HTTP -> compiled native WebKit -> Python get_specs calls completed with useful specifications in isolated cache. No NFO or installed app modified.",
+      "v5_result": "Fourteen macOS Tauri network requests, isolated writes and byte-exact undos. The completed pages match the legacy parsed specifications. See the evidence record for sampling and limitations.",
+      "evidence": "docs/rewrite/evidence/native-imdb-refresh.json",
+      "local_artifact": "build/diagnostics/imdb-fetch-20261211/verification.json",
+      "new_regressions": [
+        "macos/tests/imdb_fetch_readiness_contract.py (in legacy fix worktree)",
+        "rewrite/src-tauri/core/tests/source_specs.rs::metadata_shell_is_not_ready_and_valid_waf_integrated_payload_is_ready"
+      ],
+      "publication": "Maintenance source submitted in PR #2. The existing v4.1.0 and v5.0.0 release packages are unchanged.",
+      "v4_commit": "4a8b72a91da5895d3808e2080e44f5de9f841d5e",
+      "v5_commit": "c70706c50b7fe43f68eb58ca4102cebd197aac3f"
+    }
   }
 }
