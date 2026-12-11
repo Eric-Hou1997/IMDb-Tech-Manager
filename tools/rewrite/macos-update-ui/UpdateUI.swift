@@ -4,7 +4,7 @@ final class UpdateUI: XCTestCase {
     func testPublishedUpdater() throws {
         continueAfterFailure = false
         let fm = FileManager.default
-        let work = fm.homeDirectoryForCurrentUser.appendingPathComponent("itm-published-update-check")
+        let work = URL(fileURLWithPath: "/Users/Shared/itm-published-update-check", isDirectory: true)
         let app = XCUIApplication(url: work.appendingPathComponent("IMDb Tech Manager.app"))
         app.launchEnvironment["REWRITE_PROBE_REPORT"] = work.appendingPathComponent("events.jsonl").path
         app.launch()

@@ -17,7 +17,7 @@ OLD_SHA = '893d4ec3367f8bed4553a67328d7dbadf0ef6fb56b858525fff99e742c8e04fc'
 
 def run(probe):
     home = Path.home()
-    work = home / 'itm-published-update-check'
+    work = Path('/Users/Shared/itm-published-update-check')
     work.mkdir()
     support = home / 'Library/Application Support'
     state = support / 'io.github.eric-hou1997.itm'
